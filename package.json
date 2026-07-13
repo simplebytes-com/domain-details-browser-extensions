@@ -22,6 +22,7 @@
     "zip:firefox": "wxt zip -b firefox --mv3",
     "zip:safari": "wxt zip -b safari --mv3",
     "zip:all": "npm run zip:chrome && npm run zip:edge && npm run zip:firefox && npm run zip:safari",
+    "safari:sync": "npm run build:safari && node scripts/sync-safari-resources.mjs",
     "store:graphics": "node scripts/generate-store-graphics.mjs",
     "store:prepare:apple": "node scripts/prepare-app-store-assets.mjs",
     "store:publish:chrome": "node scripts/publish-chrome.mjs",

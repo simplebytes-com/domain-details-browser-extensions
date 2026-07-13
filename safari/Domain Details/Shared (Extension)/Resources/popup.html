@@ -4,11 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Domain Details</title>
-    <script type="module" crossorigin src="/chunks/popup-CDHCNivy.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/popup-J5e1G1i3.css">
+    <script type="module" crossorigin src="/chunks/popup-B9rRVowJ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/popup-DZlXOdZM.css">
   </head>
   <body>
     <main class="shell">
+      <section id="analytics-onboarding" class="onboarding" hidden>
+        <img src="/icon-128.png" width="64" height="64" alt="">
+        <h1>Welcome to Domain Details</h1>
+        <p>Research domains, marketplace listings, and changes without leaving your browser.</p>
+        <label class="onboarding-choice">
+          <input id="onboarding-analytics-enabled" type="checkbox" checked>
+          <span>
+            <strong>Share anonymous usage analytics</strong>
+            <small>Helps improve the extension. Never includes domains, page URLs, titles, WHOIS/RDAP data, or account details.</small>
+          </span>
+        </label>
+        <button id="onboarding-continue" class="primary-action" type="button">Continue</button>
+        <a href="https://domaindetails.com/legal/privacy?utm_source=browser_extension&utm_medium=extension&utm_campaign=privacy" target="_blank" rel="noopener noreferrer">Read the privacy policy</a>
+      </section>
+
+      <div id="extension-app">
       <header class="header">
         <div class="brand">
           <img src="/icon-48.png" width="32" height="32" alt="">
@@ -89,6 +105,7 @@
           <span>Share anonymous usage</span>
         </label>
       </footer>
+      </div>
     </main>
   </body>
 </html>
