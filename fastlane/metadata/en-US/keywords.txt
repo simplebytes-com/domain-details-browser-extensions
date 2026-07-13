@@ -1,0 +1,1 @@
+domain,whois,rdap,dns,marketplace,afternic,registration,research

@@ -1,0 +1,13 @@
+Research domains without leaving Safari.
+
+Domain Details recognizes the website you are viewing and can extract the actual domain being offered on marketplace landers. On an Afternic page such as /forsale/seocourse.com, it researches seocourse.com rather than afternic.com.
+
+Features include:
+• RDAP registration details with direct WHOIS fallback
+• Marketplace listing search
+• Marketplace-lander domain detection
+• Locally observed registration history and comparisons
+• Raw RDAP and WHOIS response viewing
+• Prefilled DomainDetails.com links for deeper research
+
+Core lookup features require no Domain Details account. Anonymous technical and interaction analytics are disclosed on first use, enabled by default, and can be disabled before continuing or later. Analytics never contain searched domains, complete page URLs, page titles, marketplace names, registration data, local history, or account details.

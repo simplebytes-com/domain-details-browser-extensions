@@ -1,4 +1,16 @@
-# Domain Details Chrome Extension - Changelog
+# Domain Details Browser Extension - Changelog
+
+## Version 2.0.0 (2026-07-13)
+
+- Rebuilt with WXT and TypeScript 7 for Chrome, Edge, Firefox, Safari, and Chromium browsers.
+- Added current-site, manual, context-menu, and marketplace-lander domain detection, including Afternic `/forsale/<domain>` URLs.
+- Added on-demand marketplace search and up to 20 locally observed RDAP/WHOIS snapshots per domain.
+- Moved registration lookups to an independent Cloudflare Worker with RDAP and direct WHOIS fallback.
+- Added prefilled DomainDetails.com links with stable UTM, browser, extension-version, and placement attribution.
+- Added disclosed anonymous product analytics through the first-party PostHog EU proxy, with a first-run choice and persistent popup control.
+- Removed broad host access, remote fonts, network-controlled HTML rendering, and analytics transmission of domains, URLs, page titles, marketplace names, or raw lookup data.
+
+---
 
 ## Version 1.2.0 (2025-10-25)
 
@@ -131,3 +143,17 @@
 - Raw data view
 - Privacy-focused design
 - Fast RDAP-first approach with WHOIS fallback
+# Version 2.0.0 (2026-07-13)
+
+### New Features
+- Rebuilt on WXT and TypeScript 7 for Chrome, Edge, Firefox, and Safari builds.
+- Added marketplace-lander domain extraction, including Afternic `/forsale/<domain>` URLs.
+- Added on-demand marketplace search and local observed WHOIS/RDAP history.
+- Added prefilled, UTM-attributed DomainDetails result and monitoring links.
+- Added privacy-conscious, opt-in anonymous PostHog usage analytics.
+- Added context-menu lookup and automated parser/API/history/link tests.
+
+### Security and Privacy
+- Removed blanket HTTP/HTTPS host access in favor of the DomainDetails API origin.
+- Replaced network-controlled `innerHTML` rendering with safe DOM text rendering.
+- Removed remote Google Fonts from the extension popup.

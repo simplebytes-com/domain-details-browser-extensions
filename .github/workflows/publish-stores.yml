@@ -1,0 +1,79 @@
+name: Publish browser store builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Store to update
+        required: true
+        type: choice
+        options:
+          - chrome
+          - edge
+          - firefox
+          - all
+      submit_for_review:
+        description: Submit after upload (Firefox always submits when selected)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      WXT_PUBLIC_POSTHOG_KEY: ${{ secrets.WXT_PUBLIC_POSTHOG_KEY }}
+      CHROME_WEBSTORE_CLIENT_ID: ${{ secrets.CHROME_WEBSTORE_CLIENT_ID }}
+      CHROME_WEBSTORE_CLIENT_SECRET: ${{ secrets.CHROME_WEBSTORE_CLIENT_SECRET }}
+      CHROME_WEBSTORE_REFRESH_TOKEN: ${{ secrets.CHROME_WEBSTORE_REFRESH_TOKEN }}
+      CHROME_WEBSTORE_PUBLISHER_ID: ${{ secrets.CHROME_WEBSTORE_PUBLISHER_ID }}
+      CHROME_WEBSTORE_EXTENSION_ID: ${{ secrets.CHROME_WEBSTORE_EXTENSION_ID }}
+      EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:all
+      - run: npm run zip:all
+
+      - name: Upload Chrome draft
+        if: ${{ (inputs.target == 'chrome' || inputs.target == 'all') && !inputs.submit_for_review }}
+        run: npm run store:publish:chrome
+      - name: Submit Chrome for review
+        if: ${{ (inputs.target == 'chrome' || inputs.target == 'all') && inputs.submit_for_review }}
+        run: npm run store:publish:chrome -- --submit
+
+      - name: Upload Edge draft
+        if: ${{ (inputs.target == 'edge' || inputs.target == 'all') && !inputs.submit_for_review }}
+        run: npm run store:publish:edge
+      - name: Submit Edge for certification
+        if: ${{ (inputs.target == 'edge' || inputs.target == 'all') && inputs.submit_for_review }}
+        run: npm run store:publish:edge -- --submit
+
+      - name: Submit Firefox for review
+        if: ${{ (inputs.target == 'firefox' || inputs.target == 'all') && inputs.submit_for_review }}
+        run: npm run store:publish:firefox
+      - name: Explain Firefox draft behavior
+        if: ${{ (inputs.target == 'firefox' || inputs.target == 'all') && !inputs.submit_for_review }}
+        run: echo "Firefox selected without submit_for_review; AMO listed uploads are review submissions, so no upload was made."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: submitted-browser-extension-packages
+          path: |
+            .output/*.zip
+            .output/firefox-signed/*
+          include-hidden-files: true
+          if-no-files-found: error

@@ -1,0 +1,53 @@
+{
+  "name": "domain-details-browser-extension",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox --mv3",
+    "prepare": "wxt prepare",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "wxt build",
+    "build:chrome": "wxt build -b chrome --mv3",
+    "build:edge": "wxt build -b edge --mv3",
+    "build:firefox": "wxt build -b firefox --mv3",
+    "build:safari": "wxt build -b safari --mv3",
+    "build:all": "npm run build:chrome && npm run build:edge && npm run build:firefox && npm run build:safari",
+    "zip": "wxt zip",
+    "zip:chrome": "wxt zip -b chrome --mv3",
+    "zip:edge": "wxt zip -b edge --mv3",
+    "zip:firefox": "wxt zip -b firefox --mv3",
+    "zip:safari": "wxt zip -b safari --mv3",
+    "zip:all": "npm run zip:chrome && npm run zip:edge && npm run zip:firefox && npm run zip:safari",
+    "store:graphics": "node scripts/generate-store-graphics.mjs",
+    "store:prepare:apple": "node scripts/prepare-app-store-assets.mjs",
+    "store:publish:chrome": "node scripts/publish-chrome.mjs",
+    "store:publish:edge": "node scripts/publish-edge.mjs",
+    "store:publish:firefox": "node scripts/publish-firefox.mjs",
+    "store:lint:firefox": "npx --yes web-ext@10.5.0 lint --source-dir=.output/firefox-mv3"
+  },
+  "dependencies": {
+    "tldts": "^7.0.16"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.31",
+    "jsdom": "^29.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.0.17",
+    "wxt": "^0.20.27"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1",
+    "fx-runner": "^1.5.0",
+    "shell-quote": "^1.10.0",
+    "tmp": "^0.2.7",
+    "uuid": "^11.1.1"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}

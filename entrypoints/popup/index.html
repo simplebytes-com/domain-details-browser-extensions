@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Domain Details</title>
+  </head>
+  <body>
+    <main class="shell">
+      <section id="analytics-onboarding" class="onboarding" hidden>
+        <img src="/icon-128.png" width="64" height="64" alt="" />
+        <h1>Welcome to Domain Details</h1>
+        <p>Research domains, marketplace listings, and changes without leaving your browser.</p>
+        <label class="onboarding-choice">
+          <input id="onboarding-analytics-enabled" type="checkbox" checked />
+          <span>
+            <strong>Share anonymous usage analytics</strong>
+            <small>Helps improve the extension. Never includes domains, page URLs, titles, WHOIS/RDAP data, or account details.</small>
+          </span>
+        </label>
+        <button id="onboarding-continue" class="primary-action" type="button">Continue</button>
+        <a href="https://domaindetails.com/legal/privacy?utm_source=browser_extension&amp;utm_medium=extension&amp;utm_campaign=privacy" target="_blank" rel="noopener noreferrer">Read the privacy policy</a>
+      </section>
+
+      <div id="extension-app">
+      <header class="header">
+        <div class="brand">
+          <img src="/icon-48.png" width="32" height="32" alt="" />
+          <div>
+            <h1>Domain Details</h1>
+            <p>Domain research where you browse</p>
+          </div>
+        </div>
+        <span id="method-badge" class="method-badge" hidden></span>
+      </header>
+
+      <section class="domain-card" aria-labelledby="domain-label">
+        <div class="domain-heading">
+          <div>
+            <span id="domain-label" class="eyebrow">Detected domain</span>
+            <strong id="detected-domain">Finding domain…</strong>
+          </div>
+          <span id="source-badge" class="source-badge" hidden></span>
+        </div>
+        <form id="lookup-form" class="lookup-form">
+          <label class="sr-only" for="domain-input">Domain</label>
+          <input id="domain-input" type="text" inputmode="url" autocomplete="off" placeholder="example.com" />
+          <button id="lookup-button" type="submit">Lookup</button>
+        </form>
+        <p id="domain-error" class="inline-error" role="alert" hidden></p>
+      </section>
+
+      <nav class="tabs" aria-label="Domain research tools">
+        <button class="tab active" data-tab="overview" type="button">Overview</button>
+        <button class="tab" data-tab="marketplace" type="button">Marketplace</button>
+        <button class="tab" data-tab="history" type="button">History</button>
+        <button class="tab" data-tab="raw" type="button">Raw</button>
+      </nav>
+
+      <section id="panel-overview" class="panel active" aria-live="polite">
+        <div id="overview-loading" class="loading-state">
+          <span class="spinner"></span>
+          Looking up registration data…
+        </div>
+        <div id="overview-content"></div>
+      </section>
+
+      <section id="panel-marketplace" class="panel" hidden>
+        <div id="marketplace-intro" class="empty-state">
+          <h2>Check sale listings</h2>
+          <p>Search supported marketplaces for the detected domain.</p>
+          <button id="marketplace-button" class="primary-action" type="button">Search marketplaces</button>
+        </div>
+        <div id="marketplace-loading" class="loading-state" hidden>
+          <span class="spinner"></span>
+          Searching marketplaces…
+        </div>
+        <div id="marketplace-content"></div>
+      </section>
+
+      <section id="panel-history" class="panel" hidden>
+        <div class="panel-heading">
+          <div>
+            <h2>Observed history</h2>
+            <p>Changes recorded by this extension on this device.</p>
+          </div>
+          <button id="clear-history" class="text-button" type="button">Clear</button>
+        </div>
+        <div id="history-content"></div>
+      </section>
+
+      <section id="panel-raw" class="panel" hidden>
+        <pre id="raw-content">No lookup data yet.</pre>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-actions">
+          <button id="more-info" class="link-button" type="button">More info on DomainDetails.com</button>
+          <button id="monitor-domain" class="secondary-link" type="button">Monitor changes</button>
+        </div>
+        <label class="analytics-control" title="Sends anonymous feature events only. Domains, page URLs, and WHOIS data are never included.">
+          <input id="analytics-enabled" type="checkbox" />
+          <span>Share anonymous usage</span>
+        </label>
+      </footer>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
