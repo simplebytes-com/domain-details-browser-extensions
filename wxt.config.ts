@@ -4,11 +4,13 @@ export default defineConfig({
   srcDir: '.',
   manifest: ({ browser }) => ({
     name:
-      browser === 'firefox'
+      browser === 'firefox' || browser === 'safari'
         ? 'Domain Details: WHOIS & Domains'
         : 'Domain Details - RDAP, WHOIS & Marketplace Search',
     description:
-      'Research the current domain or a domain shown on marketplace landers. View registration data, sale listings, and observed history.',
+      browser === 'safari'
+        ? 'Research domains with RDAP, WHOIS, marketplace search, lander detection, and locally observed history.'
+        : 'Research the current domain or a domain shown on marketplace landers. View registration data, sale listings, and observed history.',
     permissions: ['activeTab', 'contextMenus', 'scripting', 'storage'],
     host_permissions: [
       'https://api.domaindetails.com/*',

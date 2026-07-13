@@ -49,7 +49,7 @@ The first listed submission uses `store-metadata/firefox-metadata.json`. Run `np
 
 ## Safari / App Store Connect
 
-The universal bundle identifier `com.simplebytes.domaindetails.extension` exists in the Simple Bytes Apple team. The API key currently available to this repository can read and update apps but is not allowed to create a new app record. Create the App Store Connect app once with:
+The universal bundle identifier `com.simplebytes.domaindetails.extension` and the App Store Connect record exist in the Simple Bytes Apple team:
 
 - Name: `Domain Details for Safari`
 - Primary language: English (U.S.)
@@ -57,9 +57,9 @@ The universal bundle identifier `com.simplebytes.domaindetails.extension` exists
 - SKU: `DD-BROWSER-EXT-2026`
 - Platforms: iOS and macOS
 
-After the record exists, upload the `fastlane/metadata/en-US` fields and the screenshots from `store-graphics/app-store-iphone-6-9` and `store-graphics/app-store-ipad-13`. Set `WXT_PUBLIC_POSTHOG_KEY`, then run `npm run safari:sync` before archiving so the Xcode wrapper contains the same current WXT build as the browser packages. The sync fails closed when analytics configuration is missing. Archive and upload both signed targets from `safari/Domain Details/Domain Details.xcodeproj`.
+The App Store Connect Apple ID is `6790454010`. Upload the `fastlane/metadata/en-US` fields and the screenshots from `store-graphics/app-store-iphone-6-9`, `store-graphics/app-store-ipad-13`, and the macOS screenshot set. Set `WXT_PUBLIC_POSTHOG_KEY`, then run `npm run safari:sync` before archiving so the Xcode wrapper contains the same current WXT build as the browser packages. The sync fails closed when analytics configuration is missing. Safari builds use the App Store-compatible manifest name and description limits automatically.
 
-Prepare Fastlane's screenshot directories with `npm run store:prepare:apple`. Then set `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, and `APP_STORE_CONNECT_KEY_FILEPATH`, and run `fastlane ios metadata` followed by `fastlane mac metadata`. Both lanes upload listing material only and never submit for review.
+Prepare Fastlane's screenshot directories with `npm run store:prepare:apple`. Then set `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, and `APP_STORE_CONNECT_KEY_FILEPATH`. Run `fastlane ios profiles` and `fastlane mac profiles` to create or download the app and Safari extension provisioning profiles. The lanes also create the extension bundle ID once if it does not exist. Run `fastlane ios metadata` followed by `fastlane mac metadata` to upload listing material only; the metadata lanes never submit for review. Archive, validate, and upload both signed targets from `safari/Domain Details/Domain Details.xcodeproj`.
 
 ## GitHub Actions
 
