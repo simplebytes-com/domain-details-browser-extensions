@@ -1,0 +1,21 @@
+{
+  "categories": {
+    "firefox": ["search-tools", "shopping"]
+  },
+  "summary": {
+    "en-US": "Research the current domain or a domain on a marketplace lander. View RDAP/WHOIS data, sale listings, and local history."
+  },
+  "description": {
+    "en-US": "Domain Details brings practical domain research into your browser. Research the current website, enter a domain manually, or use the right-click menu. Marketplace landing pages are recognized automatically, including extracting seocourse.com from an Afternic /forsale/seocourse.com URL. Features include RDAP registration details with direct WHOIS fallback, marketplace search, up to 20 locally stored registration snapshots per domain, field-level history comparison, raw response viewing, and prefilled DomainDetails.com links. No Domain Details account is required for core lookup features. Anonymous technical and interaction analytics are presented on first run, enabled by default, and can be turned off before continuing or later. Analytics never contain searched domains, complete URLs, page titles, marketplace names, lookup content, local history, or account data."
+  },
+  "homepage": {
+    "en-US": "https://domaindetails.com/chrome-extension?utm_source=firefox_addons&utm_medium=store_listing&utm_campaign=extension_2_0"
+  },
+  "support_email": {
+    "en-US": "support@domaindetails.com"
+  },
+  "support_url": {
+    "en-US": "https://domaindetails.com/contact?utm_source=firefox_addons&utm_medium=store_listing&utm_campaign=extension_2_0"
+  },
+  "requires_payment": false
+}

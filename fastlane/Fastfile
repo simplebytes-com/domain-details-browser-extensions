@@ -1,0 +1,45 @@
+default_platform(:ios)
+
+def connect_api_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("APP_STORE_CONNECT_KEY_ID"),
+    issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+    key_filepath: ENV.fetch("APP_STORE_CONNECT_KEY_FILEPATH")
+  )
+end
+
+platform :ios do
+  desc "Upload iOS/iPadOS listing metadata and screenshots without a binary"
+  lane :metadata do
+    upload_to_app_store(
+      api_key: connect_api_key,
+      app_identifier: "com.simplebytes.domaindetails.extension",
+      platform: "ios",
+      metadata_path: "fastlane/metadata",
+      screenshots_path: "fastlane/screenshots-ios",
+      skip_binary_upload: true,
+      skip_app_version_update: true,
+      submit_for_review: false,
+      force: true,
+      run_precheck_before_submit: false
+    )
+  end
+end
+
+platform :mac do
+  desc "Upload macOS listing metadata and screenshots without a binary"
+  lane :metadata do
+    upload_to_app_store(
+      api_key: connect_api_key,
+      app_identifier: "com.simplebytes.domaindetails.extension",
+      platform: "osx",
+      metadata_path: "fastlane/metadata",
+      screenshots_path: "fastlane/screenshots-mac",
+      skip_binary_upload: true,
+      skip_app_version_update: true,
+      submit_for_review: false,
+      force: true,
+      run_precheck_before_submit: false
+    )
+  end
+end

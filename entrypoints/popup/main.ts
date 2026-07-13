@@ -1,0 +1,471 @@
+import './style.css';
+import { lookupDomain, searchMarketplaces } from '../../lib/api';
+import {
+  isAnalyticsEnabled,
+  isAnalyticsConsentCompleted,
+  setAnalyticsEnabled,
+  trackEvent,
+} from '../../lib/analytics';
+import {
+  contextFromManualInput,
+  extractDomainContext,
+  type PageMetadata,
+} from '../../lib/domain';
+import { clearHistory, diffSnapshots, getHistory, saveHistorySnapshot } from '../../lib/history';
+import { buildSiteUrl } from '../../lib/links';
+import type {
+  DomainContext,
+  HistorySnapshot,
+  LookupResponse,
+  MarketplaceListing,
+} from '../../lib/types';
+import { storage } from 'wxt/utils/storage';
+
+const pendingContextItem = storage.defineItem<DomainContext | null>('session:pending-domain-context', {
+  fallback: null,
+});
+
+const elements = {
+  app: required<HTMLElement>('extension-app'),
+  onboarding: required<HTMLElement>('analytics-onboarding'),
+  onboardingAnalytics: required<HTMLInputElement>('onboarding-analytics-enabled'),
+  onboardingContinue: required<HTMLButtonElement>('onboarding-continue'),
+  detectedDomain: required<HTMLElement>('detected-domain'),
+  sourceBadge: required<HTMLElement>('source-badge'),
+  methodBadge: required<HTMLElement>('method-badge'),
+  form: required<HTMLFormElement>('lookup-form'),
+  input: required<HTMLInputElement>('domain-input'),
+  lookupButton: required<HTMLButtonElement>('lookup-button'),
+  error: required<HTMLElement>('domain-error'),
+  overviewLoading: required<HTMLElement>('overview-loading'),
+  overview: required<HTMLElement>('overview-content'),
+  marketplaceIntro: required<HTMLElement>('marketplace-intro'),
+  marketplaceButton: required<HTMLButtonElement>('marketplace-button'),
+  marketplaceLoading: required<HTMLElement>('marketplace-loading'),
+  marketplace: required<HTMLElement>('marketplace-content'),
+  history: required<HTMLElement>('history-content'),
+  clearHistory: required<HTMLButtonElement>('clear-history'),
+  raw: required<HTMLElement>('raw-content'),
+  moreInfo: required<HTMLButtonElement>('more-info'),
+  monitor: required<HTMLButtonElement>('monitor-domain'),
+  analytics: required<HTMLInputElement>('analytics-enabled'),
+};
+
+let currentContext: DomainContext | null = null;
+let currentLookup: LookupResponse | null = null;
+let lookupController: AbortController | null = null;
+let marketplaceController: AbortController | null = null;
+
+function required<T extends HTMLElement>(id: string): T {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`Missing #${id}`);
+  return element as T;
+}
+
+function clear(element: HTMLElement): void {
+  element.replaceChildren();
+}
+
+function create<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  text?: string,
+  className?: string,
+): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function displayValue(value: unknown): string {
+  if (Array.isArray(value)) return value.map(displayValue).filter(Boolean).join(', ');
+  if (value && typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>)
+      .filter(([, item]) => item != null && item !== '')
+      .map(([key, item]) => `${key}: ${displayValue(item)}`)
+      .join(' · ');
+  }
+  return value == null || value === '' ? 'Not available' : String(value).replace(/<br\s*\/?>/gi, ' · ');
+}
+
+function showError(message: string): void {
+  elements.error.textContent = message;
+  elements.error.hidden = false;
+}
+
+function hideError(): void {
+  elements.error.hidden = true;
+  elements.error.textContent = '';
+}
+
+function setContext(context: DomainContext): void {
+  currentContext = context;
+  elements.detectedDomain.textContent = context.domain;
+  elements.input.value = context.domain;
+  elements.sourceBadge.textContent = context.sourceLabel;
+  elements.sourceBadge.hidden = false;
+  elements.moreInfo.disabled = false;
+  elements.monitor.disabled = false;
+}
+
+async function readPageMetadata(tabId: number): Promise<PageMetadata | undefined> {
+  try {
+    const results = await browser.scripting.executeScript({
+      target: { tabId },
+      func: () => ({
+        canonicalUrl: document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
+        ogUrl: document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.content,
+        title: document.title,
+        heading: document.querySelector('h1')?.textContent?.trim(),
+      }),
+    });
+    return results[0]?.result as PageMetadata | undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function detectContext(): Promise<DomainContext | null> {
+  const pending = await pendingContextItem.getValue();
+  if (pending) {
+    await pendingContextItem.setValue(null);
+    return pending;
+  }
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.url) return null;
+  const fromUrl = extractDomainContext(tab.url);
+  if (fromUrl) return fromUrl;
+  if (tab.id == null) return null;
+  const metadata = await readPageMetadata(tab.id);
+  return extractDomainContext(tab.url, metadata);
+}
+
+function renderOverview(response: LookupResponse): void {
+  clear(elements.overview);
+  elements.overviewLoading.hidden = true;
+  elements.methodBadge.textContent = response.method;
+  elements.methodBadge.hidden = response.method === 'UNKNOWN';
+
+  if (response.available) {
+    const card = create('div', undefined, 'availability-card available');
+    card.append(create('strong', `${response.domain} may be available`));
+    card.append(create('p', response.message ?? 'No current registration record was found.'));
+    elements.overview.append(card);
+  }
+
+  const list = create('dl', undefined, 'data-list');
+  const usefulFields = response.fields.filter(
+    (field) => !['Data Sources', 'Registrar Details', 'Registrant Details'].includes(field.key),
+  );
+  for (const field of usefulFields) {
+    const value = displayValue(field.value);
+    if (value === 'Not available') continue;
+    const row = create('div', undefined, 'data-row');
+    row.append(create('dt', field.key), create('dd', value));
+    list.append(row);
+  }
+  if (list.childElementCount === 0 && !response.available) {
+    elements.overview.append(create('p', response.message ?? 'No registration details were returned.', 'empty-copy'));
+  } else {
+    elements.overview.append(list);
+  }
+  elements.raw.textContent = response.rawData || JSON.stringify(response, null, 2);
+}
+
+async function performLookup(context: DomainContext): Promise<void> {
+  lookupController?.abort();
+  lookupController = new AbortController();
+  setContext(context);
+  hideError();
+  currentLookup = null;
+  elements.overviewLoading.hidden = false;
+  clear(elements.overview);
+  elements.lookupButton.disabled = true;
+  elements.lookupButton.textContent = 'Looking up…';
+  elements.marketplaceIntro.hidden = false;
+  elements.marketplaceLoading.hidden = true;
+  clear(elements.marketplace);
+
+  const startedAt = performance.now();
+  try {
+    const response = await lookupDomain(context.domain, lookupController.signal);
+    currentLookup = response;
+    renderOverview(response);
+    await saveHistorySnapshot(response);
+    await renderHistory();
+    void trackEvent('domain_lookup_completed', {
+      method: response.method,
+      available: response.available ?? false,
+      domain_source: context.source,
+      duration_ms: Math.round(performance.now() - startedAt),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return;
+    const message = error instanceof Error ? error.message : 'Lookup failed';
+    elements.overviewLoading.hidden = true;
+    elements.overview.append(create('p', message, 'error-card'));
+    void trackEvent('domain_lookup_failed', {
+      domain_source: context.source,
+      error_kind: error instanceof Error ? error.name : 'unknown',
+    });
+  } finally {
+    elements.lookupButton.disabled = false;
+    elements.lookupButton.textContent = 'Lookup';
+  }
+}
+
+function listingPrice(listing: MarketplaceListing): string | null {
+  if (listing.price == null) return null;
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: listing.currency ?? 'USD',
+      maximumFractionDigits: 0,
+    }).format(listing.price);
+  } catch {
+    return `${listing.price} ${listing.currency ?? 'USD'}`;
+  }
+}
+
+async function performMarketplaceSearch(): Promise<void> {
+  if (!currentContext) return;
+  marketplaceController?.abort();
+  marketplaceController = new AbortController();
+  elements.marketplaceIntro.hidden = true;
+  elements.marketplaceLoading.hidden = false;
+  clear(elements.marketplace);
+  const startedAt = performance.now();
+
+  try {
+    const response = await searchMarketplaces(currentContext.domain, marketplaceController.signal);
+    elements.marketplaceLoading.hidden = true;
+    const found = response.listings.filter((listing) => listing.found);
+    const summary = create(
+      'p',
+      found.length > 0
+        ? `Found on ${found.length} marketplace${found.length === 1 ? '' : 's'}.`
+        : `No listing found across ${response.checked.length} checked marketplaces.`,
+      found.length > 0 ? 'marketplace-summary found' : 'marketplace-summary',
+    );
+    elements.marketplace.append(summary);
+
+    const list = create('div', undefined, 'listing-list');
+    for (const listing of response.listings) {
+      const row = create('div', undefined, `listing-row ${listing.found ? 'found' : ''}`);
+      const copy = create('div');
+      copy.append(create('strong', listing.marketplace));
+      copy.append(create('span', listing.found ? listing.status ?? 'Listing found' : 'Not found'));
+      row.append(copy);
+      const price = listingPrice(listing);
+      if (price) row.append(create('strong', price, 'listing-price'));
+      if (listing.url) {
+        const link = create('a', 'View listing', 'listing-link');
+        link.href = listing.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        row.append(link);
+      }
+      list.append(row);
+    }
+    elements.marketplace.append(list);
+
+    const fullSearch = create('button', 'Open full marketplace results', 'secondary-action');
+    fullSearch.type = 'button';
+    fullSearch.addEventListener('click', () => {
+      if (!currentContext) return;
+      void browser.tabs.create({
+        url: buildSiteUrl('marketplace', currentContext.domain, 'popup_marketplace_results'),
+      });
+    });
+    elements.marketplace.append(fullSearch);
+    void trackEvent('marketplace_search_completed', {
+      marketplaces_checked: response.checked.length,
+      marketplaces_found: found.length,
+      domain_source: currentContext.source,
+      duration_ms: Math.round(performance.now() - startedAt),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return;
+    elements.marketplaceLoading.hidden = true;
+    elements.marketplace.append(
+      create('p', error instanceof Error ? error.message : 'Marketplace search failed', 'error-card'),
+    );
+    void trackEvent('marketplace_search_failed', {
+      error_kind: error instanceof Error ? error.name : 'unknown',
+    });
+  }
+}
+
+function valueText(value: string | string[] | undefined): string {
+  return value === undefined ? 'Not recorded' : Array.isArray(value) ? value.join(', ') : value;
+}
+
+function renderSnapshot(snapshot: HistorySnapshot, previous?: HistorySnapshot): HTMLElement {
+  const card = create('article', undefined, 'history-card');
+  const header = create('div', undefined, 'history-card-header');
+  header.append(
+    create('strong', new Date(snapshot.lookedUpAt).toLocaleString()),
+    create('span', snapshot.method, 'history-method'),
+  );
+  card.append(header);
+  const changes = diffSnapshots(snapshot, previous);
+  if (!previous) {
+    card.append(create('p', 'First snapshot recorded on this device.', 'history-note'));
+  } else if (changes.length === 0) {
+    card.append(create('p', 'No changes from the previous snapshot.', 'history-note'));
+  } else {
+    const list = create('ul', undefined, 'change-list');
+    for (const change of changes) {
+      const item = create('li');
+      item.append(create('strong', change.key));
+      item.append(create('span', `${valueText(change.before)} → ${valueText(change.after)}`));
+      list.append(item);
+    }
+    card.append(list);
+  }
+  return card;
+}
+
+async function renderHistory(): Promise<void> {
+  clear(elements.history);
+  if (!currentContext) return;
+  const snapshots = await getHistory(currentContext.domain);
+  elements.clearHistory.hidden = snapshots.length === 0;
+  if (snapshots.length === 0) {
+    elements.history.append(
+      create('p', 'No snapshots yet. Each successful lookup records a local snapshot.', 'empty-copy'),
+    );
+    return;
+  }
+  snapshots.forEach((snapshot, index) => {
+    elements.history.append(renderSnapshot(snapshot, snapshots[index + 1]));
+  });
+}
+
+function activateTab(name: string): void {
+  document.querySelectorAll<HTMLButtonElement>('.tab').forEach((tab) => {
+    tab.classList.toggle('active', tab.dataset.tab === name);
+  });
+  document.querySelectorAll<HTMLElement>('.panel').forEach((panel) => {
+    const active = panel.id === `panel-${name}`;
+    panel.classList.toggle('active', active);
+    panel.hidden = !active;
+  });
+  if (name === 'history') {
+    void renderHistory();
+    void trackEvent('history_viewed');
+  }
+}
+
+async function requestFirefoxAnalyticsConsent(): Promise<boolean> {
+  if (import.meta.env.BROWSER !== 'firefox') return true;
+  try {
+    const request = browser.permissions.request as unknown as (
+      permissions: { data_collection: string[] },
+    ) => Promise<boolean>;
+    return await request({ data_collection: ['technicalAndInteraction'] });
+  } catch {
+    return false;
+  }
+}
+
+async function firefoxAnalyticsPermissionGranted(): Promise<boolean> {
+  if (import.meta.env.BROWSER !== 'firefox') return true;
+  try {
+    const getAll = browser.permissions.getAll as unknown as () => Promise<{ data_collection?: string[] }>;
+    const permissions = await getAll();
+    return permissions.data_collection?.includes('technicalAndInteraction') ?? false;
+  } catch {
+    return false;
+  }
+}
+
+async function completeOnboarding(): Promise<void> {
+  elements.onboardingContinue.disabled = true;
+  let enabled = elements.onboardingAnalytics.checked;
+  if (enabled && !(await requestFirefoxAnalyticsConsent())) enabled = false;
+  await setAnalyticsEnabled(enabled, true);
+  if (enabled) await trackEvent('extension_installed', { reason: 'first_run_consent' });
+  elements.analytics.checked = enabled;
+  elements.onboarding.hidden = true;
+  elements.app.hidden = false;
+  await startExtension();
+}
+
+function bindEvents(): void {
+  elements.onboardingContinue.addEventListener('click', () => void completeOnboarding());
+  elements.form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const context = contextFromManualInput(elements.input.value);
+    if (!context) {
+      showError('Enter a valid domain such as example.com.');
+      return;
+    }
+    void performLookup(context);
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => activateTab(tab.dataset.tab ?? 'overview'));
+  });
+  elements.marketplaceButton.addEventListener('click', () => void performMarketplaceSearch());
+  elements.clearHistory.addEventListener('click', async () => {
+    if (!currentContext) return;
+    await clearHistory(currentContext.domain);
+    await renderHistory();
+  });
+  elements.moreInfo.addEventListener('click', () => {
+    if (!currentContext) return;
+    void trackEvent('more_info_clicked', { destination: 'results' });
+    void browser.tabs.create({ url: buildSiteUrl('results', currentContext.domain, 'popup_more_info') });
+  });
+  elements.monitor.addEventListener('click', () => {
+    if (!currentContext) return;
+    void trackEvent('more_info_clicked', { destination: 'monitoring' });
+    void browser.tabs.create({ url: buildSiteUrl('monitoring', currentContext.domain, 'popup_monitoring') });
+  });
+  elements.analytics.addEventListener('change', async () => {
+    const requested = elements.analytics.checked;
+    if (requested && !(await requestFirefoxAnalyticsConsent())) {
+      elements.analytics.checked = false;
+      showError('Anonymous usage sharing was not enabled.');
+      return;
+    }
+    await setAnalyticsEnabled(requested);
+  });
+}
+
+async function initialize(): Promise<void> {
+  bindEvents();
+  const consentCompleted = await isAnalyticsConsentCompleted();
+  if (!consentCompleted) {
+    elements.app.hidden = true;
+    elements.onboarding.hidden = false;
+    elements.onboardingAnalytics.checked = import.meta.env.BROWSER === 'firefox'
+      ? await firefoxAnalyticsPermissionGranted()
+      : true;
+    return;
+  }
+  await startExtension();
+}
+
+async function startExtension(): Promise<void> {
+  elements.analytics.checked = await isAnalyticsEnabled();
+  elements.moreInfo.disabled = true;
+  elements.monitor.disabled = true;
+  void trackEvent('popup_opened');
+
+  const context = await detectContext();
+  if (!context) {
+    elements.detectedDomain.textContent = 'Enter a domain';
+    elements.overviewLoading.hidden = true;
+    elements.input.focus();
+    return;
+  }
+  setContext(context);
+  void trackEvent('domain_detected', {
+    domain_source: context.source,
+  });
+  await performLookup(context);
+}
+
+void initialize();

@@ -1,0 +1,1 @@
+Rebuilt with WXT and TypeScript for Safari and all major browsers. Adds marketplace search, marketplace-lander domain detection, RDAP with WHOIS fallback, locally observed history, and privacy-safe usage analytics controls.

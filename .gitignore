@@ -34,10 +34,20 @@ yarn-error.log*
 *.pem
 *.crx
 
-# Node modules (if build tools are added later)
+# Node/build artifacts
 node_modules/
-package-lock.json
 yarn.lock
+.wxt/
+.output/
+coverage/
+.env*
+!.env.example
+!.env.publish.example
+DerivedData/
+fastlane/screenshots-ios/
+fastlane/screenshots-mac/
+**/xcuserdata/
+*.xcuserstate
 
 # Project documentation (for AI assistants)
 CLAUDE.md
