@@ -57,7 +57,7 @@ The universal bundle identifier `com.simplebytes.domaindetails.extension` exists
 - SKU: `DD-BROWSER-EXT-2026`
 - Platforms: iOS and macOS
 
-After the record exists, upload the `fastlane/metadata/en-US` fields and the screenshots from `store-graphics/app-store-iphone-6-9` and `store-graphics/app-store-ipad-13`. Archive and upload both signed targets from `safari/Domain Details/Domain Details.xcodeproj`.
+After the record exists, upload the `fastlane/metadata/en-US` fields and the screenshots from `store-graphics/app-store-iphone-6-9` and `store-graphics/app-store-ipad-13`. Set `WXT_PUBLIC_POSTHOG_KEY`, then run `npm run safari:sync` before archiving so the Xcode wrapper contains the same current WXT build as the browser packages. The sync fails closed when analytics configuration is missing. Archive and upload both signed targets from `safari/Domain Details/Domain Details.xcodeproj`.
 
 Prepare Fastlane's screenshot directories with `npm run store:prepare:apple`. Then set `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, and `APP_STORE_CONNECT_KEY_FILEPATH`, and run `fastlane ios metadata` followed by `fastlane mac metadata`. Both lanes upload listing material only and never submit for review.
 
