@@ -44,8 +44,13 @@ coverage/
 !.env.example
 !.env.publish.example
 DerivedData/
+build-artifacts/
 fastlane/screenshots-ios/
 fastlane/screenshots-mac/
+fastlane/README.md
+fastlane/report.xml
+*.mobileprovision
+*.provisionprofile
 **/xcuserdata/
 *.xcuserstate
 

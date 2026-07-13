@@ -8,7 +8,34 @@ def connect_api_key
   )
 end
 
+def ensure_safari_extension_bundle_id
+  identifier = "com.simplebytes.domaindetails.extension.Extension"
+  return if Spaceship::ConnectAPI::BundleId.find(identifier)
+
+  Spaceship::ConnectAPI::BundleId.create(
+    name: "Domain Details Safari Extension",
+    platform: "UNIVERSAL",
+    identifier: identifier
+  )
+end
+
 platform :ios do
+  desc "Create or refresh App Store provisioning profiles for the Safari app and extension"
+  lane :profiles do
+    api_key = connect_api_key
+    ensure_safari_extension_bundle_id
+    get_provisioning_profile(
+      api_key: api_key,
+      app_identifier: "com.simplebytes.domaindetails.extension",
+      provisioning_name: "Domain Details iOS App Store"
+    )
+    get_provisioning_profile(
+      api_key: api_key,
+      app_identifier: "com.simplebytes.domaindetails.extension.Extension",
+      provisioning_name: "Domain Details iOS Extension App Store"
+    )
+  end
+
   desc "Upload iOS/iPadOS listing metadata and screenshots without a binary"
   lane :metadata do
     upload_to_app_store(
@@ -27,6 +54,24 @@ platform :ios do
 end
 
 platform :mac do
+  desc "Create or refresh Mac App Store provisioning profiles for the Safari app and extension"
+  lane :profiles do
+    api_key = connect_api_key
+    ensure_safari_extension_bundle_id
+    get_provisioning_profile(
+      api_key: api_key,
+      app_identifier: "com.simplebytes.domaindetails.extension",
+      provisioning_name: "Domain Details macOS App Store",
+      platform: "macos"
+    )
+    get_provisioning_profile(
+      api_key: api_key,
+      app_identifier: "com.simplebytes.domaindetails.extension.Extension",
+      provisioning_name: "Domain Details macOS Extension App Store",
+      platform: "macos"
+    )
+  end
+
   desc "Upload macOS listing metadata and screenshots without a binary"
   lane :metadata do
     upload_to_app_store(
