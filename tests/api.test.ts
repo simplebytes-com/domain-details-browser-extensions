@@ -57,4 +57,15 @@ describe('extension API clients', () => {
       ],
     });
   });
+
+  it('preserves rate-limit retry timing', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ error: 'Lookup limit reached.' }),
+      { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '60' } },
+    )));
+
+    await expect(searchMarketplaces('example.com')).rejects.toThrow(
+      'Lookup limit reached. Try again in 60 seconds.',
+    );
+  });
 });
