@@ -28,7 +28,11 @@ function sourceFromResponse(response: ExtensionLookupApiResponse): LookupRespons
 async function parseJsonResponse<T>(response: Response): Promise<T> {
   const body = (await response.json().catch(() => null)) as (T & { error?: string; message?: string }) | null;
   if (!response.ok) {
-    throw new Error(body?.error ?? body?.message ?? `Request failed (${response.status})`);
+    const retryAfter = response.headers.get('Retry-After');
+    const message = body?.error ?? body?.message ?? `Request failed (${response.status})`;
+    throw new Error(response.status === 429 && retryAfter
+      ? `${message} Try again in ${retryAfter} seconds.`
+      : message);
   }
   if (!body) throw new Error('The server returned an empty response');
   return body;
