@@ -1,5 +1,30 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { lookupDomain, searchMarketplaces } from '../lib/api';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeBrowser } from 'wxt/testing';
+import { lookupDomain, resetEdgeTokenStateForTests, searchMarketplaces } from '../lib/api';
+
+const marketplaceBody = JSON.stringify({
+  checked: ['afternic', 'sedo'],
+  marketplaces: {
+    afternic: { success: true, listing: { price: 2500, currency: 'USD' } },
+    sedo: { success: false },
+  },
+});
+
+const marketplaceResponse = () =>
+  new Response(marketplaceBody, { status: 200, headers: { 'Content-Type': 'application/json' } });
+
+const edgeTokenResponse = (token: string) =>
+  new Response(
+    JSON.stringify({ token, expiresAt: Math.floor(Date.now() / 1000) + 3600, lane: 'ext' }),
+    { status: 200, headers: { 'Content-Type': 'application/json' } },
+  );
+
+const isEdgeTokenUrl = (url: unknown) => String(url).endsWith('/edge-token');
+
+beforeEach(() => {
+  fakeBrowser.reset();
+  resetEdgeTokenStateForTests();
+});
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -32,20 +57,11 @@ describe('extension API clients', () => {
     );
   });
 
-  it('normalizes marketplace listings', async () => {
+  it('normalizes marketplace listings and identifies the extension client', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            checked: ['afternic', 'sedo'],
-            marketplaces: {
-              afternic: { success: true, listing: { price: 2500, currency: 'USD' } },
-              sedo: { success: false },
-            },
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
-        ),
+      vi.fn().mockImplementation(async (url: unknown) =>
+        isEdgeTokenUrl(url) ? edgeTokenResponse('token-1') : marketplaceResponse(),
       ),
     );
 
@@ -56,5 +72,85 @@ describe('extension API clients', () => {
         { marketplace: 'sedo', found: false },
       ],
     });
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.domaindetails.com/api/marketplace/search?domain=example.com',
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'X-Extension-Client': expect.any(String) }),
+      }),
+    );
+  });
+
+  it('attaches the edge token to marketplace searches when minting succeeds', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url: unknown) =>
+        isEdgeTokenUrl(url) ? edgeTokenResponse('token-1') : marketplaceResponse(),
+      ),
+    );
+
+    await expect(searchMarketplaces('example.com')).resolves.toMatchObject({
+      checked: ['afternic', 'sedo'],
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.domaindetails.com/edge-token',
+      expect.objectContaining({ method: 'POST' }),
+    );
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.domaindetails.com/api/marketplace/search?domain=example.com',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          'X-DD-Token': 'token-1',
+          'X-Extension-Client': expect.any(String),
+        }),
+      }),
+    );
+  });
+
+  it('still completes marketplace searches when the edge token mint fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url: unknown) => {
+        if (isEdgeTokenUrl(url)) throw new Error('network down');
+        return marketplaceResponse();
+      }),
+    );
+
+    await expect(searchMarketplaces('example.com')).resolves.toMatchObject({
+      checked: ['afternic', 'sedo'],
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.domaindetails.com/api/marketplace/search?domain=example.com',
+      expect.objectContaining({
+        headers: expect.not.objectContaining({ 'X-DD-Token': expect.anything() }),
+      }),
+    );
+  });
+
+  it('mints a fresh token and retries once when the gateway rejects the token', async () => {
+    let mintedTokens = 0;
+    let marketplaceCalls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url: unknown) => {
+        if (isEdgeTokenUrl(url)) {
+          mintedTokens += 1;
+          return edgeTokenResponse(`token-${mintedTokens}`);
+        }
+        marketplaceCalls += 1;
+        return marketplaceCalls === 1 ? new Response(null, { status: 401 }) : marketplaceResponse();
+      }),
+    );
+
+    await expect(searchMarketplaces('example.com')).resolves.toMatchObject({
+      checked: ['afternic', 'sedo'],
+    });
+    expect(mintedTokens).toBe(2);
+    expect(marketplaceCalls).toBe(2);
+    expect(fetch).toHaveBeenLastCalledWith(
+      'https://api.domaindetails.com/api/marketplace/search?domain=example.com',
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'X-DD-Token': 'token-2' }),
+      }),
+    );
   });
 });

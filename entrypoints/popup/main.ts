@@ -1,5 +1,5 @@
 import './style.css';
-import { lookupDomain, searchMarketplaces } from '../../lib/api';
+import { getEdgeToken, lookupDomain, searchMarketplaces } from '../../lib/api';
 import {
   isAnalyticsEnabled,
   isAnalyticsConsentCompleted,
@@ -453,6 +453,8 @@ async function startExtension(): Promise<void> {
   elements.moreInfo.disabled = true;
   elements.monitor.disabled = true;
   void trackEvent('popup_opened');
+  // Warm the gateway edge token in the background; failures are silent by design.
+  void getEdgeToken();
 
   const context = await detectContext();
   if (!context) {
