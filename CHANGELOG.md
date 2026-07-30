@@ -1,6 +1,6 @@
 # Domain Details Browser Extension - Changelog
 
-## Unreleased
+## Version 2.0.1 (2026-07-30)
 
 - Marketplace searches now authenticate to the API gateway with a signed edge
   token (minted from the existing rate-limit client UUID, cached locally,

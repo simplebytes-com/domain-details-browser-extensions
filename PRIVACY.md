@@ -33,7 +33,7 @@ The extension stores:
 - up to 20 changed summary snapshots per researched domain;
 - the analytics preference and whether the first-run choice was completed;
 - a random analytics identifier when analytics is enabled;
-- a separate random rate-limit identifier used only by Cloudflare's ephemeral rate-limit counter;
+- a separate random rate-limit identifier, used by Cloudflare's ephemeral rate-limit counter and to obtain a short-lived, signed access token from our API gateway;
 - a temporary context-menu domain candidate.
 
 Removing the extension deletes browser-managed extension storage. Observed history can also be cleared per domain from the popup.
