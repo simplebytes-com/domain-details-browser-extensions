@@ -17,6 +17,63 @@ const lookupClientIdItem = storage.defineItem<string>('local:lookup-client-id', 
   init: () => crypto.randomUUID(),
 });
 
+const edgeTokenItem = storage.defineItem<{ token: string; expiresAt: number } | null>('local:edge-token', {
+  fallback: null,
+});
+
+/** Refresh the token when it expires within this window (seconds). */
+const EDGE_TOKEN_REFRESH_MARGIN_SECONDS = 10 * 60;
+/** After a failed mint, do not try again for this long (ms). */
+const EDGE_TOKEN_MINT_BACKOFF_MS = 60_000;
+
+let edgeTokenMintBackoffUntil = 0;
+let edgeTokenMintInFlight: Promise<string | null> | null = null;
+
+/** Test-only: clear module-level mint state (backoff + single-flight). */
+export function resetEdgeTokenStateForTests(): void {
+  edgeTokenMintBackoffUntil = 0;
+  edgeTokenMintInFlight = null;
+}
+
+async function mintEdgeToken(): Promise<string | null> {
+  try {
+    const response = await fetch(`${API_ORIGIN}/edge-token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lane: 'ext', extensionClient: await lookupClientIdItem.getValue() }),
+    });
+    const data = await parseJsonResponse<{ token?: string; expiresAt?: number }>(response);
+    if (typeof data.token !== 'string' || typeof data.expiresAt !== 'number') {
+      throw new Error('Malformed edge token response');
+    }
+    await edgeTokenItem.setValue({ token: data.token, expiresAt: data.expiresAt });
+    return data.token;
+  } catch {
+    edgeTokenMintBackoffUntil = Date.now() + EDGE_TOKEN_MINT_BACKOFF_MS;
+    return null;
+  }
+}
+
+/**
+ * Returns a signed edge token for the gateway, minting one when needed.
+ * Never throws: any failure returns null so lookups degrade to tokenless requests.
+ */
+export async function getEdgeToken(): Promise<string | null> {
+  try {
+    const stored = await edgeTokenItem.getValue();
+    if (stored && stored.expiresAt - Date.now() / 1000 > EDGE_TOKEN_REFRESH_MARGIN_SECONDS) {
+      return stored.token;
+    }
+    if (Date.now() < edgeTokenMintBackoffUntil) return null;
+    edgeTokenMintInFlight ??= mintEdgeToken().finally(() => {
+      edgeTokenMintInFlight = null;
+    });
+    return await edgeTokenMintInFlight;
+  } catch {
+    return null;
+  }
+}
+
 function sourceFromResponse(response: ExtensionLookupApiResponse): LookupResponse['method'] {
   const source = response.actualSource ?? response.dataSources?.[0]?.type ?? '';
   const normalized = source.toUpperCase();
@@ -103,10 +160,25 @@ export async function searchMarketplaces(
   domain: string,
   signal?: AbortSignal,
 ): Promise<MarketplaceResponse> {
-  const response = await fetch(
-    `${API_ORIGIN}/api/marketplace/search?domain=${encodeURIComponent(domain)}`,
-    { signal: signal ?? null },
-  );
+  const url = `${API_ORIGIN}/api/marketplace/search?domain=${encodeURIComponent(domain)}`;
+  const clientId = await lookupClientIdItem.getValue();
+  const request = (token: string | null): Promise<Response> =>
+    fetch(url, {
+      signal: signal ?? null,
+      headers: {
+        'X-Extension-Client': clientId,
+        ...(token ? { 'X-DD-Token': token } : {}),
+      },
+    });
+
+  const token = await getEdgeToken();
+  let response = await request(token);
+  if (response.status === 401 && token) {
+    // The gateway rejected the token we sent: drop it, mint a fresh one, retry once.
+    await edgeTokenItem.setValue(null);
+    edgeTokenMintBackoffUntil = 0;
+    response = await request(await getEdgeToken());
+  }
   const raw = await parseJsonResponse<RawMarketplaceResponse>(response);
   return {
     checked: raw.checked ?? Object.keys(raw.marketplaces ?? raw.results ?? {}),
