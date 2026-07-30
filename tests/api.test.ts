@@ -155,7 +155,9 @@ describe('extension API clients', () => {
   });
 
   it('preserves rate-limit retry timing', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
+    // A fresh Response per call: the edge-token mint also hits this stub, and
+    // a shared Response's body can only be consumed once.
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(
       JSON.stringify({ error: 'Lookup limit reached.' }),
       { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '60' } },
     )));
