@@ -1,5 +1,12 @@
 # Domain Details Browser Extension - Changelog
 
+## Unreleased
+
+- Marketplace searches now authenticate to the API gateway with a signed edge
+  token (minted from the existing rate-limit client UUID, cached locally,
+  auto-refreshed). Lookups degrade gracefully to tokenless requests if the
+  token service is unreachable. No new permissions.
+
 ## Version 2.0.0 (2026-07-13)
 
 - Rebuilt with WXT and TypeScript 7 for Chrome, Edge, Firefox, Safari, and Chromium browsers.
