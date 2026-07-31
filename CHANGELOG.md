@@ -1,5 +1,12 @@
 # Domain Details Browser Extension - Changelog
 
+## Safari app 2.0.2 (2026-07-30)
+
+- App Store submission of the 2.0.1 extension code. The Safari app version was
+  bumped to 2.0.2 (build 3) because iOS had already shipped a 2.0.1 on the App
+  Store while the repo was still on 2.0.0; iOS and macOS are now aligned on the
+  same version string.
+
 ## Version 2.0.1 (2026-07-30)
 
 - Marketplace searches now authenticate to the API gateway with a signed edge
