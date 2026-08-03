@@ -1,5 +1,9 @@
 # Domain Details Browser Extension - Changelog
 
+## Unreleased
+
+- Expanded the public and repository privacy disclosures for Chrome Web Store review to state exactly what extension data is collected, handled, stored, retained, and shared, including marketplace query records and the Cloudflare, RDAP/WHOIS, marketplace, and PostHog data flows. No extension permissions or runtime behavior changed.
+
 ## Safari app 2.0.2 (2026-07-30)
 
 - App Store submission of the 2.0.1 extension code. The Safari app version was
