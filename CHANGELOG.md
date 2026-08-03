@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+## Browser extension 2.0.2 (2026-08-03)
+
 - Expanded the public and repository privacy disclosures for Chrome Web Store review to state exactly what extension data is collected, handled, stored, retained, and shared, including marketplace query records and the Cloudflare, RDAP/WHOIS, marketplace, and PostHog data flows. No extension permissions or runtime behavior changed.
+- Prepared a new Chrome 2.0.2 package so the rejected 2.0.1 revision can be replaced and reviewed against the corrected live privacy policy.
 
 ## Safari app 2.0.2 (2026-07-30)
 
