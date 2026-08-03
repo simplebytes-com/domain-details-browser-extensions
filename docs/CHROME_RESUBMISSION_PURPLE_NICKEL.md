@@ -10,7 +10,7 @@ Routing ID: `FZSL`
 
 Rectify and resubmit rather than appeal. The live privacy policy already mentioned extension collection and processing, but it did not put collection, handling, storage, and sharing into complete, explicit sections. It also said that analytics were never shared with third parties even though PostHog is a contracted processor, and it did not disclose that marketplace service analytics store requested domains and result summaries.
 
-No extension package change is required for this rejection because the correction documents existing behavior. The updated public policy must be deployed before the rejected revision is resubmitted.
+No runtime or permission change is required for this rejection because the correction documents existing behavior. Submit a new Chrome 2.0.2 package so the rejected 2.0.1 revision is replaced by a distinct store revision. The updated public policy must be deployed before the new package is submitted.
 
 ## Pre-resubmission verification
 
@@ -21,7 +21,7 @@ No extension package change is required for this rejection because the correctio
 5. Confirm the section displays Chrome item ID `ceoknmdcolcpjnadklohkhjgoghnafmm`.
 6. Confirm subsections 8.1 through 8.7 cover permissions, collection, handling/use, storage/retention, sharing, exclusions, and user controls.
 7. In the Chrome Web Store Developer Dashboard, confirm the Privacy policy field is exactly `https://domaindetails.com/legal/privacy` and that the privacy questionnaire matches `PRIVACY.md`.
-8. Resubmit the rejected revision. Do not use the Appeal button unless the dashboard requires an appeal for the existing revision; the substantive response is the corrected live policy.
+8. Upload the Chrome 2.0.2 package and submit it as a new revision. Do not use the Appeal button unless the dashboard requires an appeal; the substantive response is the corrected live policy.
 
 ## Reviewer note
 
