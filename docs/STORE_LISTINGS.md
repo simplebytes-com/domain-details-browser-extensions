@@ -1,4 +1,4 @@
-# Store listing copy — version 2.0.0
+# Store listing copy — version 2.0.2
 
 ## Name
 
@@ -28,7 +28,7 @@ Features:
 
 Privacy:
 
-The extension activates only after a toolbar or context-menu action. Registration lookups send the requested domain to an independent Cloudflare Worker; marketplace searches send it to the Domain Details API. Anonymous usage analytics are presented on first run, enabled by default, and can be turned off before continuing or later in the popup. Analytics never include searched domains, complete page URLs, page titles, marketplace names, WHOIS/RDAP content, local history, or account information.
+The extension activates only after a toolbar or context-menu action. Registration lookups send the requested domain to an independent Cloudflare Worker; marketplace searches send it to the Domain Details API. Marketplace service analytics store the requested domain and result summary for reliability, service analytics, and abuse prevention as described in the privacy policy. Anonymous usage analytics are presented on first run, enabled by default, and can be turned off before continuing or later in the popup. Analytics never include searched domains, complete page URLs, page titles, marketplace names, WHOIS/RDAP content, local history, or account information. Extension data is not sold or used for targeted advertising.
 
 No Domain Details account is required for core lookup features.
 
