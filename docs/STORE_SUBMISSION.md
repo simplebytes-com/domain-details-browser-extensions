@@ -14,8 +14,11 @@
 
 - Disclose domain/search-term transmission required for lookup functionality.
 - Disclose default-on anonymous technical and interaction analytics, the pre-collection first-run choice, and the persistent opt-out.
-- Link the public extension privacy policy.
+- Link `https://domaindetails.com/legal/privacy` and verify that Section 8 names Chrome item `ceoknmdcolcpjnadklohkhjgoghnafmm` and explicitly covers collection, handling, storage, retention, sharing, exclusions, and user controls.
+- Disclose that marketplace service analytics store the requested domain and result summary in the Domain Details application database; do not describe all lookup history as local-only.
+- Disclose Cloudflare, public RDAP/WHOIS operators, supported marketplace providers, and PostHog as the extension's data recipients/processors. State that data is not sold or used for targeted advertising.
 - Explain `activeTab`, `scripting`, `contextMenus`, `storage`, and each of the three first-party host permissions.
+- For a privacy-policy rejection, use `docs/CHROME_RESUBMISSION_PURPLE_NICKEL.md` to verify the live page and prepare the reviewer note before resubmitting.
 
 ## Firefox Add-ons
 
