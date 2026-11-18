@@ -56,5 +56,24 @@ describe('extension API clients', () => {
         { marketplace: 'sedo', found: false },
       ],
     });
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.domaindetails.com/api/marketplace/search?domain=example.com',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          'X-Extension-Client': expect.any(String),
+        }),
+      }),
+    );
+  });
+
+  it('preserves rate-limit retry timing', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ error: 'Lookup limit reached.' }),
+      { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '60' } },
+    )));
+
+    await expect(searchMarketplaces('example.com')).rejects.toThrow(
+      'Lookup limit reached. Try again in 60 seconds.',
+    );
   });
 });

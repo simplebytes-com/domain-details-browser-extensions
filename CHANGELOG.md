@@ -1,5 +1,11 @@
 # Domain Details Browser Extension - Changelog
 
+## 2026-11-18 — GitHub synchronization
+
+- Preserve existing popup layout, API handling/tests, Safari host resources, screenshot tooling, current store screenshots, and submission documentation.
+- Snapshot of existing local work for GitHub backup; this synchronization does not establish new build, editorial, submission, or deployment approval.
+
+
 ## Version 2.0.0 (2026-07-13)
 
 - Rebuilt with WXT and TypeScript 7 for Chrome, Edge, Firefox, Safari, and Chromium browsers.

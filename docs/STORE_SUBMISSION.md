@@ -2,10 +2,10 @@
 
 ## Every release
 
-1. Run `npm ci`, `npm run typecheck`, `npm test`, and `npm run build:all`.
+1. Run `npm ci`, `npm run typecheck`, `npm test`, and `npm run verify:builds`.
    Ensure `WXT_PUBLIC_POSTHOG_KEY` is set locally and as a GitHub Actions repository secret; missing values safely disable analytics in that build.
 2. Inspect each generated `manifest.json` under `.output/`.
-3. Test toolbar detection, manual lookup, marketplace search, observed history, context menu, attributed links, first-run analytics choice, and later opt-out.
+3. Follow `docs/EXTENSION_TESTING.md`, including narrow iPhone widths, toolbar detection, manual lookup, marketplace search, observed history, context menu, attributed links, first-run analytics choice, and the later opt-out under Privacy.
 4. Test the current Afternic fixture: `https://www.afternic.com/forsale/seocourse.com?...` must select `seocourse.com`.
 5. Run `npm run zip:all` and archive the source commit used for the build.
 6. Update screenshots, release notes, permission explanations, and privacy disclosures when behavior changes.
@@ -13,7 +13,7 @@
 ## Chrome Web Store
 
 - Disclose domain/search-term transmission required for lookup functionality.
-- Disclose default-on anonymous technical and interaction analytics, the pre-collection first-run choice, and the persistent opt-out.
+- Disclose default-on anonymous technical and interaction analytics, the pre-collection first-run choice, and the persistent opt-out available under Privacy.
 - Link the public extension privacy policy.
 - Explain `activeTab`, `scripting`, `contextMenus`, `storage`, and each of the three first-party host permissions.
 

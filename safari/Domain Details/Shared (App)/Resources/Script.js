@@ -22,3 +22,9 @@ function openPreferences() {
 }
 
 document.querySelector("button.open-preferences").addEventListener("click", openPreferences);
+document.querySelector("button.open-settings").addEventListener("click", () => {
+    webkit.messageHandlers.controller.postMessage("open-settings");
+});
+document.querySelector("button.open-safari").addEventListener("click", () => {
+    webkit.messageHandlers.controller.postMessage("open-safari");
+});

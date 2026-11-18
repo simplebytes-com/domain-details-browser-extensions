@@ -18,14 +18,11 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-direction: column;
-
-    gap: var(--spacing);
-    margin: 0 calc(var(--spacing) * 2);
+    margin: 0;
     height: 100%;
-
     font: -apple-system-short-body;
-    text-align: center;
+    background: #f4f7fb;
+    color: #14233a;
 }
 
 body:not(.platform-mac, .platform-ios) :is(.platform-mac, .platform-ios) {
@@ -37,10 +34,6 @@ body.platform-ios .platform-mac {
 }
 
 body.platform-mac .platform-ios {
-    display: none;
-}
-
-body.platform-ios .platform-mac {
     display: none;
 }
 
@@ -58,4 +51,123 @@ body.state-off :is(.state-on, .state-unknown) {
 
 button {
     font-size: 1em;
+}
+
+.setup-card {
+    width: min(100%, 560px);
+    padding: max(28px, env(safe-area-inset-top)) 28px max(24px, env(safe-area-inset-bottom));
+    text-align: left;
+}
+
+.app-icon {
+    display: block;
+    border-radius: 22%;
+    box-shadow: 0 12px 30px rgba(21, 54, 107, .14);
+}
+
+.eyebrow {
+    margin: 22px 0 6px;
+    color: #1b63e9;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0;
+    font: -apple-system-title1;
+    font-weight: 800;
+    letter-spacing: -.03em;
+}
+
+.intro {
+    margin: 10px 0 22px;
+    color: #52647e;
+    font: -apple-system-body;
+    line-height: 1.45;
+}
+
+.setup-steps {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.setup-steps li {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid #dce4f0;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.setup-steps span {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #e8f0ff;
+    color: #155bd7;
+    font-weight: 800;
+}
+
+.setup-steps p {
+    margin: 0;
+    line-height: 1.35;
+}
+
+.actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.actions button {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 13px;
+    font-weight: 750;
+}
+
+.primary {
+    border: 0;
+    background: #1764f6;
+    color: #fff;
+}
+
+.secondary {
+    border: 1px solid #cfd9e8;
+    background: #fff;
+    color: #1554bb;
+}
+
+.footnote {
+    margin: 14px 0 0;
+    color: #697993;
+    font-size: 13px;
+    text-align: center;
+}
+
+.mac-card {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: var(--spacing);
+    margin: 0 calc(var(--spacing) * 2);
+    text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+    body { background: #0d1420; color: #f4f7fc; }
+    .intro, .footnote { color: #aebbd0; }
+    .setup-steps li, .secondary { border-color: #2d3b50; background: #151f2e; }
+    .secondary { color: #77a9ff; }
+    .setup-steps span { background: #19345f; color: #8db6ff; }
 }

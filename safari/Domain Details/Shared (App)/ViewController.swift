@@ -60,10 +60,24 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-#if os(macOS)
-        if (message.body as! String != "open-preferences") {
-            return
+#if os(iOS)
+        guard let action = message.body as? String else { return }
+
+        let destination: URL?
+        switch action {
+        case "open-settings":
+            destination = URL(string: UIApplication.openSettingsURLString)
+        case "open-safari":
+            destination = URL(string: "https://example.com")
+        default:
+            destination = nil
         }
+
+        if let destination {
+            UIApplication.shared.open(destination)
+        }
+#elseif os(macOS)
+        if (message.body as? String != "open-preferences") { return }
 
         SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionBundleIdentifier) { error in
             guard error == nil else {

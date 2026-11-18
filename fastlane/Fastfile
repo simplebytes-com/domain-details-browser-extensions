@@ -19,7 +19,33 @@ def ensure_safari_extension_bundle_id
   )
 end
 
+def ensure_main_app_safari_extension_bundle_id
+  identifier = "com.simplebytes.domaindetails.safariextension"
+  return if Spaceship::ConnectAPI::BundleId.find(identifier)
+
+  Spaceship::ConnectAPI::BundleId.create(
+    name: "DomainDetails Main App Safari Extension",
+    platform: "UNIVERSAL",
+    identifier: identifier
+  )
+end
+
 platform :ios do
+  desc "Create or refresh the embedded Safari extension profile for the main DomainDetails app"
+  lane :main_app_profile do
+    api_key = connect_api_key
+    ensure_main_app_safari_extension_bundle_id
+    get_provisioning_profile(
+      api_key: api_key,
+      app_identifier: "com.simplebytes.domaindetails.safariextension",
+      provisioning_name: "DomainDetails Main App Safari Extension App Store",
+      cert_id: "R69ZBL497R",
+      force: true,
+      output_path: "../ios-app/ios-credentials",
+      filename: "domaindetails_safariextension_appstore.mobileprovision"
+    )
+  end
+
   desc "Create or refresh App Store provisioning profiles for the Safari app and extension"
   lane :profiles do
     api_key = connect_api_key

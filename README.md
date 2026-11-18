@@ -30,7 +30,7 @@ Validation:
 ```bash
 npm run typecheck
 npm test
-npm run build:all
+npm run verify:builds
 ```
 
 Build outputs are written to `.output/`. Create store archives with:
@@ -48,6 +48,14 @@ xcrun safari-web-extension-packager \
   --copy-resources --no-open --no-prompt \
   "$PWD/.output/safari-mv3"
 ```
+
+The main DomainDetails iOS app embeds the same Safari extension under its own bundle identifier. Refresh both the standalone wrapper and the self-contained Expo/EAS snapshot with:
+
+```bash
+npm run safari:sync:main-app
+```
+
+The standalone Safari app remains a separate product and continues to provide the macOS container. Do not reuse its extension bundle identifier in the main app.
 
 ## Architecture
 
@@ -72,3 +80,4 @@ xcrun safari-web-extension-packager \
 No always-on content script or blanket all-sites host permission is used.
 
 See [PRIVACY.md](PRIVACY.md) and [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md) before publishing.
+The physical-device and cross-browser release matrix is in [docs/EXTENSION_TESTING.md](docs/EXTENSION_TESTING.md).

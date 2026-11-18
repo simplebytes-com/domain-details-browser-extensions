@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Domain Details</title>
-    <script type="module" crossorigin src="/chunks/popup-B9rRVowJ.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/popup-DZlXOdZM.css">
+    <script type="module" crossorigin src="/chunks/popup-DNjQFLdo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/popup-D7FVeN5H.css">
   </head>
   <body>
     <main class="shell">
@@ -25,24 +25,16 @@
       </section>
 
       <div id="extension-app">
-      <header class="header">
-        <div class="brand">
-          <img src="/icon-48.png" width="32" height="32" alt="">
-          <div>
-            <h1>Domain Details</h1>
-            <p>Domain research where you browse</p>
-          </div>
-        </div>
-        <span id="method-badge" class="method-badge" hidden></span>
-      </header>
-
       <section class="domain-card" aria-labelledby="domain-label">
         <div class="domain-heading">
           <div>
             <span id="domain-label" class="eyebrow">Detected domain</span>
             <strong id="detected-domain">Finding domain…</strong>
           </div>
-          <span id="source-badge" class="source-badge" hidden></span>
+          <div class="domain-meta">
+            <span id="method-badge" class="method-badge" hidden></span>
+            <span id="source-badge" class="source-badge" hidden></span>
+          </div>
         </div>
         <form id="lookup-form" class="lookup-form">
           <label class="sr-only" for="domain-input">Domain</label>
@@ -100,10 +92,13 @@
           <button id="more-info" class="link-button" type="button">More info on DomainDetails.com</button>
           <button id="monitor-domain" class="secondary-link" type="button">Monitor changes</button>
         </div>
-        <label class="analytics-control" title="Sends anonymous feature events only. Domains, page URLs, and WHOIS data are never included.">
-          <input id="analytics-enabled" type="checkbox">
-          <span>Share anonymous usage</span>
-        </label>
+        <details class="privacy-settings">
+          <summary>Privacy</summary>
+          <label class="analytics-control" title="Sends anonymous feature events only. Domains, page URLs, and WHOIS data are never included.">
+            <input id="analytics-enabled" type="checkbox">
+            <span>Share anonymous usage</span>
+          </label>
+        </details>
       </footer>
       </div>
     </main>

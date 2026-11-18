@@ -10,11 +10,32 @@
     <script src="../Script.js" defer></script>
 </head>
 <body>
-    <img src="../Icon.png" width="128" height="128" alt="Domain Details Icon">
-    <p class="platform-ios">You can turn on Domain Details’s Safari extension in Settings.</p>
-    <p class="platform-mac state-unknown">You can turn on Domain Details’s extension in Safari Extensions preferences.</p>
-    <p class="platform-mac state-on">Domain Details’s extension is currently on. You can turn it off in Safari Extensions preferences.</p>
-    <p class="platform-mac state-off">Domain Details’s extension is currently off. You can turn it on in Safari Extensions preferences.</p>
-    <button class="platform-mac open-preferences">Quit and Open Safari Extensions Preferences…</button>
+    <main class="platform-ios setup-card">
+        <img class="app-icon" src="../Icon.png" width="96" height="96" alt="Domain Details Icon">
+        <p class="eyebrow">Safari extension</p>
+        <h1>Set up Domain Details</h1>
+        <p class="intro">Enable the extension once, then research the domain behind any page directly in Safari.</p>
+
+        <ol class="setup-steps">
+            <li><span>1</span><p>Open <strong>Settings</strong>.</p></li>
+            <li><span>2</span><p>Choose <strong>Apps → Safari → Extensions</strong>.</p></li>
+            <li><span>3</span><p>Select <strong>Domain Details</strong> and turn on <strong>Allow Extension</strong>.</p></li>
+            <li><span>4</span><p>In Safari, tap the page menu, then <strong>Domain Details</strong>.</p></li>
+        </ol>
+
+        <div class="actions">
+            <button class="primary open-settings">Open Settings</button>
+            <button class="secondary open-safari">Try it in Safari</button>
+        </div>
+        <p class="footnote">No account is required for domain lookups.</p>
+    </main>
+
+    <main class="platform-mac mac-card">
+        <img class="app-icon" src="../Icon.png" width="128" height="128" alt="Domain Details Icon">
+        <p class="state-unknown">You can turn on Domain Details’s extension in Safari Extensions preferences.</p>
+        <p class="state-on">Domain Details’s extension is currently on. You can turn it off in Safari Extensions preferences.</p>
+        <p class="state-off">Domain Details’s extension is currently off. You can turn it on in Safari Extensions preferences.</p>
+        <button class="open-preferences">Quit and Open Safari Extensions Preferences…</button>
+    </main>
 </body>
 </html>

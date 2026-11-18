@@ -29,7 +29,7 @@ Generate final SHA-256 checksums after the last package build; the source archiv
 
 - Search terms/domain names: collected only when the user explicitly requests a registration or marketplace lookup and used to provide that feature.
 - Website content: basic marketplace page metadata may be read only after the user opens the popup and only when the URL does not identify the offered domain. Complete page URLs, titles, and contents are not transmitted to analytics.
-- User activity / product interaction: anonymous technical and interaction analytics are presented before collection, enabled by default on supported stores, and can be disabled before continuing or later.
+- User activity / product interaction: anonymous technical and interaction analytics are presented before collection, enabled by default on supported stores, and can be disabled before continuing or later from the collapsed Privacy control.
 - Analytics exclusions: domains, page URLs, page titles, marketplace/provider names, raw RDAP/WHOIS data, locally observed history, registration contact data, and account identifiers.
 - Sale of data, advertising, credit, health, financial, precise location, authentication, and personal communications: none.
 

@@ -1,8 +1,10 @@
-import { cp, mkdir, readFile, readdir, rm } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const source = resolve('.output/safari-mv3');
 const destination = resolve('safari/Domain Details/Shared (Extension)/Resources');
+const mainAppDestination = resolve('../ios-app/native/ios/DomainDetailsSafariExtension/Resources');
+const syncMainApp = process.argv.includes('--main-app');
 
 async function filesWithin(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -21,8 +23,17 @@ if (!hasAnalyticsProxy) {
   throw new Error('Safari build is missing analytics configuration. Set WXT_PUBLIC_POSTHOG_KEY before syncing.');
 }
 
-await rm(destination, { recursive: true, force: true });
-await mkdir(destination, { recursive: true });
-await cp(source, destination, { recursive: true });
+async function sync(destinationPath) {
+  await rm(destinationPath, { recursive: true, force: true });
+  await mkdir(destinationPath, { recursive: true });
+  await cp(source, destinationPath, { recursive: true });
+  const manifestPath = resolve(destinationPath, 'manifest.json');
+  const manifest = await readFile(manifestPath, 'utf8');
+  await writeFile(manifestPath, `${manifest.trimEnd()}\n`);
+  console.log(`Synced ${source} to ${destinationPath}`);
+}
 
-console.log(`Synced ${source} to ${destination}`);
+await sync(destination);
+if (syncMainApp) {
+  await sync(mainAppDestination);
+}
