@@ -148,7 +148,7 @@ describe('popup request ownership', () => {
     expect(element('raw-content').textContent).toBe('SYNTHETIC RAW example.org');
   });
 
-  it('renders a current marketplace failure' , async () => {
+  it('renders a current marketplace failure', async () => {
     mocks.marketplace.mockRejectedValueOnce(new Error('Synthetic marketplace failure'));
     search();
     await flush();
