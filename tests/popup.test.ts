@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LookupResponse, MarketplaceResponse } from '../lib/types';
 
 const mocks = vi.hoisted(() => ({
-  history: vi.fn(), lookup: vi.fn(), marketplace: vi.fn(), track: vi.fn(), tabs: vi.fn(),
+  history: vi.fn(), saveHistory: vi.fn(), lookup: vi.fn(), marketplace: vi.fn(), track: vi.fn(), tabs: vi.fn(),
 }));
 vi.mock('../lib/api', () => ({
   lookupDomain: mocks.lookup, searchMarketplaces: mocks.marketplace, getEdgeToken: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock('../lib/analytics', () => ({
   setAnalyticsEnabled: vi.fn(), trackEvent: mocks.track,
 }));
 vi.mock('../lib/history', () => ({
-  clearHistory: vi.fn(), diffSnapshots: () => [], getHistory: mocks.history, saveHistorySnapshot: vi.fn(),
+  clearHistory: vi.fn(), diffSnapshots: () => [], getHistory: mocks.history, saveHistorySnapshot: mocks.saveHistory,
 }));
 vi.mock('wxt/utils/storage', () => ({
   storage: { defineItem: () => ({ getValue: async () => null, setValue: vi.fn() }) },
@@ -46,6 +46,7 @@ beforeEach(async () => {
   mocks.lookup.mockReset().mockImplementation(async (domain: string) => registration(domain));
   mocks.marketplace.mockReset();
   mocks.history.mockReset().mockResolvedValue([]);
+  mocks.saveHistory.mockReset().mockResolvedValue(undefined);
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Unexpected network request'); }));
   fakeBrowser.reset();
   vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue([]);
@@ -60,6 +61,21 @@ beforeEach(async () => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('popup request ownership', () => {
+  it.each(['save', 'read'] as const)('preserves successful results after a local history %s failure', async (step) => {
+    mocks.track.mockClear();
+    if (step === 'save') mocks.saveHistory.mockRejectedValueOnce(new Error('Synthetic storage quota failure'));
+    else mocks.history.mockRejectedValueOnce(new Error('Synthetic history read failure'));
+    lookup('example.org');
+    await flush();
+    expect(element('raw-content').textContent).toBe('SYNTHETIC RAW example.org');
+    expect(element('method-badge').textContent).toBe('RDAP');
+    expect(element('method-badge').hidden).toBe(false);
+    expect(element('overview-content').textContent).not.toContain('failure');
+    expect(element('history-content').textContent).toBe('Lookup succeeded, but local history could not be updated.');
+    expect((element('lookup-button') as HTMLButtonElement).disabled).toBe(false);
+    expect(mocks.track.mock.calls.filter(([name]) => name === 'domain_lookup_completed')).toHaveLength(1);
+    expect(mocks.track.mock.calls.filter(([name]) => name === 'domain_lookup_failed')).toHaveLength(0);
+  });
   it.each(['success', 'failure'] as const)('ignores stale marketplace %s after context change', async (outcome) => {
     const old = deferred<MarketplaceResponse>();
     const fresh = deferred<MarketplaceResponse>();

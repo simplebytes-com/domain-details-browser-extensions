@@ -41,3 +41,7 @@
 These are local source fixes, not live acceptance. Installed-extension behavior, real provider responses/CORS, native programmatic-popup behavior/fallback and Safari wrapper/device acceptance remain unverified. Four WXT outputs are ignored local artifacts; tracked Safari native resources were not synchronized because canonical `build:all` does not require that step. A future authorized Safari release must explicitly sync and verify wrapper resources before signing/building. No version bump, ZIP packaging, native archive, store access, uploads, deployments, submissions, pushes or PRs were performed.
 
 `npm ci` reported 18 existing dependency audit advisories (3 moderate, 12 high, 3 critical). Dependency remediation was outside EXT-001/002/003; no automatic audit fix or lockfile modification was applied.
+
+## PR review follow-up
+
+Both CodeRabbit functional comments on PR #11 were confirmed and fixed. Non-HTTP link targets now fall back to the tab/page URL. Optional history save/read failures retain the successful overview, raw response and source badge, display a history-specific warning and record lookup completion rather than failure. Four new actual-handler regressions cover link fallback (including no tab URL) and both history failure paths. Final verification: 40 tests, typecheck and Chrome/Edge/Firefox/Safari builds pass. The original source fixes and installed/native release limitations remain unchanged.

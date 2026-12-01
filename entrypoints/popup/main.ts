@@ -204,9 +204,18 @@ async function performLookup(context: DomainContext): Promise<void> {
     if (!isCurrent()) return;
     currentLookup = response;
     renderOverview(response);
-    await saveHistorySnapshot(response);
-    if (!isCurrent()) return;
-    await renderHistory();
+    try {
+      await saveHistorySnapshot(response);
+      if (!isCurrent()) return;
+      await renderHistory();
+    } catch {
+      if (!isCurrent()) return;
+      // Local storage is optional: never replace a successful registration
+      // response with a lookup failure when saving/reading history fails.
+      clear(elements.history);
+      elements.clearHistory.hidden = true;
+      elements.history.append(create('p', 'Lookup succeeded, but local history could not be updated.', 'empty-copy'));
+    }
     if (!isCurrent()) return;
     void trackEvent('domain_lookup_completed', {
       method: response.method,

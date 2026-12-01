@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the current-page context fallback for non-HTTP link targets and preserve successful registration results when local history saving or reading fails; add four review regressions.
+
 - Cancel and discard stale marketplace responses and errors when lookup context changes; keep full-results links bound to the domain that produced the listing.
 - Clear raw registration data and the RDAP/WHOIS badge while a new lookup is pending, show an explicit raw-data error on failure, and ignore superseded registration/history completions.
 - Detect the listed domain in marketplace page and link context-menu lookups before manual URL normalization, preserving selected-text parsing and its page fallback.

@@ -30,7 +30,9 @@ export default defineBackground(() => {
     const context = info.selectionText != null
       ? contextFromManualInput(info.selectionText, 'context_menu') ??
         (tab?.url ? extractDomainContext(tab.url) : null)
-      : extractDomainContext(url) ?? contextFromManualInput(url, 'context_menu');
+      : extractDomainContext(url) ?? contextFromManualInput(url, 'context_menu') ??
+        (tab?.url ? extractDomainContext(tab.url) : null) ??
+        (info.pageUrl ? extractDomainContext(info.pageUrl) : null);
     if (!context) return;
 
     void pendingContextItem.setValue(context).then(async () => {
