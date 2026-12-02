@@ -55,6 +55,8 @@ let currentContext: DomainContext | null = null;
 let currentLookup: LookupResponse | null = null;
 let lookupController: AbortController | null = null;
 let marketplaceController: AbortController | null = null;
+let lookupGeneration = 0;
+let marketplaceGeneration = 0;
 
 function required<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -174,10 +176,20 @@ function renderOverview(response: LookupResponse): void {
 
 async function performLookup(context: DomainContext): Promise<void> {
   lookupController?.abort();
-  lookupController = new AbortController();
+  const controller = new AbortController();
+  lookupController = controller;
+  const generation = ++lookupGeneration;
+  const isCurrent = () => generation === lookupGeneration && !controller.signal.aborted;
+  marketplaceController?.abort();
+  marketplaceGeneration += 1;
   setContext(context);
   hideError();
   currentLookup = null;
+  elements.raw.textContent = 'Looking up registration data…';
+  elements.methodBadge.textContent = '';
+  elements.methodBadge.hidden = true;
+  clear(elements.history);
+  elements.clearHistory.hidden = true;
   elements.overviewLoading.hidden = false;
   clear(elements.overview);
   elements.lookupButton.disabled = true;
@@ -188,11 +200,23 @@ async function performLookup(context: DomainContext): Promise<void> {
 
   const startedAt = performance.now();
   try {
-    const response = await lookupDomain(context.domain, lookupController.signal);
+    const response = await lookupDomain(context.domain, controller.signal);
+    if (!isCurrent()) return;
     currentLookup = response;
     renderOverview(response);
-    await saveHistorySnapshot(response);
-    await renderHistory();
+    try {
+      await saveHistorySnapshot(response);
+      if (!isCurrent()) return;
+      await renderHistory();
+    } catch {
+      if (!isCurrent()) return;
+      // Local storage is optional: never replace a successful registration
+      // response with a lookup failure when saving/reading history fails.
+      clear(elements.history);
+      elements.clearHistory.hidden = true;
+      elements.history.append(create('p', 'Lookup succeeded, but local history could not be updated.', 'empty-copy'));
+    }
+    if (!isCurrent()) return;
     void trackEvent('domain_lookup_completed', {
       method: response.method,
       available: response.available ?? false,
@@ -200,8 +224,10 @@ async function performLookup(context: DomainContext): Promise<void> {
       duration_ms: Math.round(performance.now() - startedAt),
     });
   } catch (error) {
+    if (!isCurrent()) return;
     if (error instanceof DOMException && error.name === 'AbortError') return;
     const message = error instanceof Error ? error.message : 'Lookup failed';
+    elements.raw.textContent = `No lookup data: ${message}`;
     elements.overviewLoading.hidden = true;
     elements.overview.append(create('p', message, 'error-card'));
     void trackEvent('domain_lookup_failed', {
@@ -209,6 +235,7 @@ async function performLookup(context: DomainContext): Promise<void> {
       error_kind: error instanceof Error ? error.name : 'unknown',
     });
   } finally {
+    if (!isCurrent()) return;
     elements.lookupButton.disabled = false;
     elements.lookupButton.textContent = 'Lookup';
   }
@@ -230,14 +257,20 @@ function listingPrice(listing: MarketplaceListing): string | null {
 async function performMarketplaceSearch(): Promise<void> {
   if (!currentContext) return;
   marketplaceController?.abort();
-  marketplaceController = new AbortController();
+  const context = currentContext;
+  const controller = new AbortController();
+  marketplaceController = controller;
+  const generation = ++marketplaceGeneration;
+  const isCurrent = () => generation === marketplaceGeneration &&
+    currentContext?.domain === context.domain && !controller.signal.aborted;
   elements.marketplaceIntro.hidden = true;
   elements.marketplaceLoading.hidden = false;
   clear(elements.marketplace);
   const startedAt = performance.now();
 
   try {
-    const response = await searchMarketplaces(currentContext.domain, marketplaceController.signal);
+    const response = await searchMarketplaces(context.domain, controller.signal);
+    if (!isCurrent()) return;
     elements.marketplaceLoading.hidden = true;
     const found = response.listings.filter((listing) => listing.found);
     const summary = create(
@@ -272,19 +305,19 @@ async function performMarketplaceSearch(): Promise<void> {
     const fullSearch = create('button', 'Open full marketplace results', 'secondary-action');
     fullSearch.type = 'button';
     fullSearch.addEventListener('click', () => {
-      if (!currentContext) return;
       void browser.tabs.create({
-        url: buildSiteUrl('marketplace', currentContext.domain, 'popup_marketplace_results'),
+        url: buildSiteUrl('marketplace', context.domain, 'popup_marketplace_results'),
       });
     });
     elements.marketplace.append(fullSearch);
     void trackEvent('marketplace_search_completed', {
       marketplaces_checked: response.checked.length,
       marketplaces_found: found.length,
-      domain_source: currentContext.source,
+      domain_source: context.source,
       duration_ms: Math.round(performance.now() - startedAt),
     });
   } catch (error) {
+    if (!isCurrent()) return;
     if (error instanceof DOMException && error.name === 'AbortError') return;
     elements.marketplaceLoading.hidden = true;
     elements.marketplace.append(
@@ -327,9 +360,11 @@ function renderSnapshot(snapshot: HistorySnapshot, previous?: HistorySnapshot): 
 }
 
 async function renderHistory(): Promise<void> {
-  clear(elements.history);
   if (!currentContext) return;
+  const generation = lookupGeneration;
   const snapshots = await getHistory(currentContext.domain);
+  if (generation !== lookupGeneration) return;
+  clear(elements.history);
   elements.clearHistory.hidden = snapshots.length === 0;
   if (snapshots.length === 0) {
     elements.history.append(

@@ -26,9 +26,13 @@ export default defineBackground(() => {
 
   browser.contextMenus.onClicked.addListener((info, tab) => {
     if (info.menuItemId !== MENU_ID) return;
-    const rawCandidate = info.selectionText ?? info.linkUrl ?? tab?.url ?? '';
-    const context = contextFromManualInput(rawCandidate, 'context_menu') ??
-      (tab?.url ? extractDomainContext(tab.url) : null);
+    const url = info.linkUrl ?? info.pageUrl ?? tab?.url ?? '';
+    const context = info.selectionText != null
+      ? contextFromManualInput(info.selectionText, 'context_menu') ??
+        (tab?.url ? extractDomainContext(tab.url) : null)
+      : extractDomainContext(url) ?? contextFromManualInput(url, 'context_menu') ??
+        (tab?.url ? extractDomainContext(tab.url) : null) ??
+        (info.pageUrl ? extractDomainContext(info.pageUrl) : null);
     if (!context) return;
 
     void pendingContextItem.setValue(context).then(async () => {
