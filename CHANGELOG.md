@@ -185,3 +185,7 @@
 - Removed blanket HTTP/HTTPS host access in favor of the DomainDetails API origin.
 - Replaced network-controlled `innerHTML` rendering with safe DOM text rendering.
 - Removed remote Google Fonts from the extension popup.
+
+## 2026-12-12
+
+- Verify shared availability fixtures and typecheck clean extension installs.

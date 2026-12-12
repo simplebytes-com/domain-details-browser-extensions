@@ -1,3 +1,4 @@
+import { examples } from '../contracts/domain-v1.json';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
 import { lookupDomain, resetEdgeTokenStateForTests, searchMarketplaces } from '../lib/api';
@@ -166,4 +167,9 @@ describe('extension API clients', () => {
       'Lookup limit reached. Try again in 60 seconds.',
     );
   });
+});
+
+it.each(examples)('preserves availability evidence for $domain', async ({ domain, available, method }) => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ domain, available, actualSource: method })));
+  expect((await lookupDomain(domain)).available).toBe(available ?? undefined);
 });
