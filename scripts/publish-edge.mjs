@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import process from 'node:process';
+import metadata from '../package.json' with { type: 'json' };
 
 for (const name of ['EDGE_PRODUCT_ID', 'EDGE_CLIENT_ID', 'EDGE_API_KEY']) {
   if (!process.env[name]) throw new Error(`Missing required environment variable: ${name}`);
@@ -7,7 +8,7 @@ for (const name of ['EDGE_PRODUCT_ID', 'EDGE_CLIENT_ID', 'EDGE_API_KEY']) {
 
 const submit = process.argv.includes('--submit');
 const packagePath = process.env.EDGE_PACKAGE_PATH ??
-  '.output/domain-details-browser-extension-2.0.0-edge.zip';
+  `.output/${metadata.name}-${metadata.version}-edge.zip`;
 const root = 'https://api.addons.microsoftedge.microsoft.com/v1';
 const product = `${root}/products/${process.env.EDGE_PRODUCT_ID}`;
 const headers = {

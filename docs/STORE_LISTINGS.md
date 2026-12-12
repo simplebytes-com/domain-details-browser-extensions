@@ -1,4 +1,8 @@
-# Store listing copy — version 2.0.2
+# Store listing copy — version 2.0.3
+
+## Release notes
+
+Registration summaries stay visible during refresh. Marketplace results distinguish unverified checks from confirmed absences. The popup adds a link to monitor the selected domain. This release does not report listing clicks.
 
 ## Name
 

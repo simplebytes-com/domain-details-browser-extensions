@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import process from 'node:process';
+import metadata from '../package.json' with { type: 'json' };
 
 const required = [
   'CHROME_WEBSTORE_CLIENT_ID',
@@ -15,7 +16,7 @@ for (const name of required) {
 
 const submit = process.argv.includes('--submit');
 const packagePath = process.env.CHROME_PACKAGE_PATH ??
-  '.output/domain-details-browser-extension-2.0.0-chrome.zip';
+  `.output/${metadata.name}-${metadata.version}-chrome.zip`;
 
 async function responseJson(response, action) {
   const body = await response.text();
