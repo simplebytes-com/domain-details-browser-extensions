@@ -2,6 +2,7 @@
 
 ## Browser extension 2.0.3 (2026-12-12)
 
+- Treat contradictory provider results as unverified. Verify shared availability fixtures and typecheck clean extension installs.
 - Refresh build and test dependencies, including the Firefox profile ZIP reader.
 - Select Chrome and Edge packages using the current package version and exclude local signing artifacts from the Firefox source archive.
 - Keep listing click reporting disabled in release builds pending API rollout and updated public disclosures.
@@ -195,7 +196,3 @@
 - Removed blanket HTTP/HTTPS host access in favor of the DomainDetails API origin.
 - Replaced network-controlled `innerHTML` rendering with safe DOM text rendering.
 - Removed remote Google Fonts from the extension popup.
-
-## 2026-12-12
-
-- Verify shared availability fixtures and typecheck clean extension installs.

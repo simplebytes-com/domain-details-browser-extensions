@@ -12,6 +12,12 @@ Keep WXT_PUBLIC_ENABLE_REFERRALS unset for 2.0.3. Before enabling it in a future
 5. Run `npm run zip:all` and archive the source commit used for the build.
 6. Update screenshots, release notes, permission explanations, and privacy disclosures when behavior changes.
 
+Before enabling referral reporting, also check the following items.
+
+- Test extension origins against the Core route, including Firefox. Verify receipt after the popup closes and move delivery to a background worker if needed.
+- Confirm Firefox data categories for a domain and rotating ID. Clear saved referral consent and ID after permission revocation. Explain DNT and GPC suppression in the controls.
+- Update the Chrome data-use declaration and store listing to cover domain, marketplace, identifier, retention and withdrawal.
+
 ## Chrome Web Store
 
 - Disclose domain/search-term transmission required for lookup functionality.

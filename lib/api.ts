@@ -149,7 +149,9 @@ export function normalizeMarketplaceListings(data: RawMarketplaceResponse): Mark
     const listing = result?.listing ?? result;
     const explicit = data.providerOutcomes?.[marketplace]?.status;
     const evidence = result?.found === true || result?.listing != null || result?.price != null || Boolean(result?.url);
-    if (explicit === 'unknown' || result?.success === false || (explicit === 'listed' && !evidence)) {
+    if (explicit === 'unknown' || result?.success === false ||
+        (explicit === 'listed' && (!evidence || result?.found === false)) ||
+        (evidence && (explicit === 'not_listed' || result?.found === false))) {
       return { marketplace, found: false, outcome: 'unknown' };
     }
     if (explicit === 'not_listed' || !evidence || result?.found === false || !listing) {

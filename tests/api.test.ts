@@ -198,3 +198,15 @@ it('preserves a positive result without price or URL', async () => {
     checked: ['sedo'], results: { sedo: { found: true, status: 'Make offer' } },
   })).toEqual([{ marketplace: 'sedo', found: true, outcome: 'listed', status: 'Make offer' }]);
 });
+
+it('does not present conflicting listing evidence as a verified absence', async () => {
+  const { normalizeMarketplaceListings } = await import('../lib/api');
+  expect(normalizeMarketplaceListings({
+    checked: ['sedo', 'atom'],
+    results: { sedo: { found: true }, atom: { found: false, price: 250 } },
+    providerOutcomes: { sedo: { status: 'not_listed' }, atom: { status: 'listed' } },
+  })).toEqual([
+    { marketplace: 'sedo', found: false, outcome: 'unknown' },
+    { marketplace: 'atom', found: false, outcome: 'unknown' },
+  ]);
+});
