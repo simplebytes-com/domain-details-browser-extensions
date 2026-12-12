@@ -39,7 +39,7 @@ Usage events never include searched domains, marketplace provider names, complet
 
 ## Optional listing click reporting
 
-A separate unchecked setting allows Domain Details to count marketplace referrals. With this enabled, opening a listing sends its domain, marketplace, the extension surface and an independent random identifier to the first-party API. The identifier rotates after 30 days and is cleared on opt-out. The API hashes the identifier and prunes records older than 32 days on the next accepted click. No account credentials or page URL are sent. The extension respects Global Privacy Control and Do Not Track for these reports. This setting is independent of PostHog usage sharing.
+Version 2.0.3 disables referral reporting. In builds that support it, a separate unchecked setting allows Domain Details to count marketplace referrals. With this enabled, opening a listing sends its domain, marketplace, the extension surface and an independent random identifier to the first-party API. The identifier rotates after 30 days and is cleared on opt-out. The API hashes the identifier and prunes records older than 32 days on the next accepted click. No account credentials or page URL are sent. The extension respects Global Privacy Control and Do Not Track for these reports. This setting is independent of PostHog usage sharing.
 
 ## Storage and retention
 

@@ -1,12 +1,16 @@
 # Domain Details Browser Extension - Changelog
 
-## Unreleased
+## Browser extension 2.0.3 (2026-12-12)
+
+- Refresh build and test dependencies, including the Firefox profile ZIP reader.
+- Select Chrome and Edge packages using the current package version and exclude local signing artifacts from the Firefox source archive.
+- Keep listing click reporting disabled in release builds pending API rollout and updated public disclosures.
 
 - Preserve positive marketplace results without prices or URLs and recheck consent after loading the referral identifier.
 
 - Refresh the packaged Safari browser resources for the new popup controls.
 
-- Show saved registration summaries during refresh and distinguish unavailable providers from verified absences. Show marketplace check times and offer separately optional first-party listing click reporting.
+- Show saved registration summaries during refresh and distinguish unavailable providers from verified absences. Show marketplace check times and prepare separate opt-in controls for first-party listing click reporting.
 
 - Keep the current-page context fallback for non-HTTP link targets and preserve successful registration results when local history saving or reading fails; add four review regressions.
 

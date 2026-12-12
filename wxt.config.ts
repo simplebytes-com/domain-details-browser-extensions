@@ -43,6 +43,9 @@ export default defineConfig({
     sourcesTemplate: '{{name}}-{{version}}-sources.zip',
     excludeSources: [
       '*.zip',
+      'build-artifacts/**',
+      '.env*',
+      '**/*.mobileprovision',
       'DerivedData/**',
       'fastlane/**',
       'safari/**',

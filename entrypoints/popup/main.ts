@@ -26,6 +26,8 @@ const pendingContextItem = storage.defineItem<DomainContext | null>('session:pen
   fallback: null,
 });
 
+// Enable only after the API and public privacy disclosures are live.
+const referralsAvailable = import.meta.env.WXT_PUBLIC_ENABLE_REFERRALS === 'true';
 const elements = {
   app: required<HTMLElement>('extension-app'),
   onboarding: required<HTMLElement>('analytics-onboarding'),
@@ -319,7 +321,7 @@ async function performMarketplaceSearch(): Promise<void> {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         const report = async () => {
-          if (elements.referrals.checked && await firefoxAnalyticsPermissionGranted()) {
+          if (referralsAvailable && elements.referrals.checked && await firefoxAnalyticsPermissionGranted()) {
             await recordReferral(context.domain, listing.marketplace);
           }
         };
@@ -487,7 +489,7 @@ function bindEvents(): void {
     void trackEvent('more_info_clicked', { destination: 'monitoring' });
     void browser.tabs.create({ url: buildSiteUrl('monitoring', currentContext.domain, 'popup_monitoring') });
   });
-  elements.referrals.addEventListener('change', async () => {
+  if (referralsAvailable) elements.referrals.addEventListener('change', async () => {
     const enabled = elements.referrals.checked && await requestFirefoxAnalyticsConsent();
     await setShareReferrals(enabled);
     elements.referrals.checked = enabled;
@@ -519,7 +521,10 @@ async function initialize(): Promise<void> {
 
 async function startExtension(): Promise<void> {
   elements.analytics.checked = await isAnalyticsEnabled();
-  elements.referrals.checked = Boolean(await sharesReferrals()) && await firefoxAnalyticsPermissionGranted();
+  if (referralsAvailable) {
+    elements.referrals.checked = Boolean(await sharesReferrals()) && await firefoxAnalyticsPermissionGranted();
+    elements.referrals.closest('label')!.hidden = false;
+  }
   elements.moreInfo.disabled = true;
   elements.monitor.disabled = true;
   void trackEvent('popup_opened');

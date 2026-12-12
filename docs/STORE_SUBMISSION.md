@@ -2,6 +2,8 @@
 
 ## Every release
 
+Keep WXT_PUBLIC_ENABLE_REFERRALS unset for 2.0.3. Before enabling it in a future release, verify the production outbound API from each browser, publish the referral disclosures, and confirm store consent and data declarations.
+
 1. Run `npm ci`, `npm run typecheck`, `npm test`, and `npm run build:all`.
    Ensure `WXT_PUBLIC_POSTHOG_KEY` is set locally and as a GitHub Actions repository secret; missing values safely disable analytics in that build.
 2. Inspect each generated `manifest.json` under `.output/`.

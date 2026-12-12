@@ -172,3 +172,7 @@ describe('popup request ownership', () => {
     expect(element('marketplace-content').textContent).toBe('Synthetic marketplace failure');
   });
 });
+
+it('keeps referral controls hidden in default release builds', () => {
+  expect(element('share-referrals').closest('label')?.hidden).toBe(true);
+});
