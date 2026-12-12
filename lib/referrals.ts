@@ -22,6 +22,11 @@ export async function recordReferral(domain: string, marketplace: string) {
       browser = { id: crypto.randomUUID(), expires: Date.now() + 30 * 86400_000 };
       await key.setValue(browser);
     }
+    // Withdrawal may have cleared storage while the identifier was loading.
+    if (!await sharesReferrals()) {
+      await key.setValue(null);
+      return;
+    }
     await fetch(API_ORIGIN + '/api/marketplace/outbound', {
       method: 'POST', credentials: 'omit', keepalive: true, referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'application/json' },

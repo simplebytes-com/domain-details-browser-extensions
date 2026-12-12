@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve positive marketplace results without prices or URLs and recheck consent after loading the referral identifier.
+
 - Refresh the packaged Safari browser resources for the new popup controls.
 
 - Show saved registration summaries during refresh and distinguish unavailable providers from verified absences. Show marketplace check times and offer separately optional first-party listing click reporting.

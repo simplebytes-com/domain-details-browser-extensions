@@ -191,3 +191,10 @@ it('separates unknown providers from negative evidence and rejects contradictory
     { marketplace: 'dynadot', found: false, outcome: 'not_listed' },
   ]);
 });
+
+it('preserves a positive result without price or URL', async () => {
+  const { normalizeMarketplaceListings } = await import('../lib/api');
+  expect(normalizeMarketplaceListings({
+    checked: ['sedo'], results: { sedo: { found: true, status: 'Make offer' } },
+  })).toEqual([{ marketplace: 'sedo', found: true, outcome: 'listed', status: 'Make offer' }]);
+});
