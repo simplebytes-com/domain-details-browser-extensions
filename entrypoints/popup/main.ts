@@ -1,4 +1,5 @@
 import './style.css';
+import { recordReferral, sharesReferrals, setShareReferrals } from '../../lib/referrals';
 import { getEdgeToken, lookupDomain, searchMarketplaces } from '../../lib/api';
 import {
   isAnalyticsEnabled,
@@ -48,6 +49,7 @@ const elements = {
   raw: required<HTMLElement>('raw-content'),
   moreInfo: required<HTMLButtonElement>('more-info'),
   monitor: required<HTMLButtonElement>('monitor-domain'),
+  referrals: required<HTMLInputElement>('share-referrals'),
   analytics: required<HTMLInputElement>('analytics-enabled'),
 };
 
@@ -198,6 +200,16 @@ async function performLookup(context: DomainContext): Promise<void> {
   elements.marketplaceLoading.hidden = true;
   clear(elements.marketplace);
 
+  // Read only the existing local summary while the fresh request runs.
+  void getHistory(context.domain).then(([last]) => {
+    if (!last || !isCurrent() || elements.overviewLoading.hidden) return;
+    const previous = create('div', undefined, 'history-card');
+    previous.append(create('strong', 'Last saved · ' + new Date(last.lookedUpAt).toLocaleString()));
+    for (const [name, value] of Object.entries(last.summary)) {
+      previous.append(create('p', name + ': ' + displayValue(value), 'history-note'));
+    }
+    elements.overview.append(previous);
+  }).catch(() => {});
   const startedAt = performance.now();
   try {
     const response = await lookupDomain(context.domain, controller.signal);
@@ -273,21 +285,31 @@ async function performMarketplaceSearch(): Promise<void> {
     if (!isCurrent()) return;
     elements.marketplaceLoading.hidden = true;
     const found = response.listings.filter((listing) => listing.found);
+    const unknown = response.listings.filter(listing => listing.outcome === 'unknown');
+    const negatives = response.listings.filter(listing => listing.outcome === 'not_listed');
     const summary = create(
       'p',
       found.length > 0
         ? `Found on ${found.length} marketplace${found.length === 1 ? '' : 's'}.`
-        : `No listing found across ${response.checked.length} checked marketplaces.`,
+        : unknown.length || !negatives.length
+          ? 'Listing status incomplete. Try again later.'
+          : `No listing found across ${negatives.length} checked marketplaces.`,
       found.length > 0 ? 'marketplace-summary found' : 'marketplace-summary',
     );
     elements.marketplace.append(summary);
+    if (response.checkedAt) {
+      elements.marketplace.append(create('p', 'Checked ' + new Date(response.checkedAt).toLocaleString(), 'history-note'));
+    }
+    if (unknown.length) {
+      elements.marketplace.append(create('p', 'Could not verify ' + unknown.map(row => row.marketplace).join(', '), 'history-note'));
+    }
 
     const list = create('div', undefined, 'listing-list');
     for (const listing of response.listings) {
       const row = create('div', undefined, `listing-row ${listing.found ? 'found' : ''}`);
       const copy = create('div');
       copy.append(create('strong', listing.marketplace));
-      copy.append(create('span', listing.found ? listing.status ?? 'Listing found' : 'Not found'));
+      copy.append(create('span', listing.found ? listing.status ?? 'Listed' : listing.outcome === 'not_listed' ? 'Not listed' : 'Unverified'));
       row.append(copy);
       const price = listingPrice(listing);
       if (price) row.append(create('strong', price, 'listing-price'));
@@ -296,6 +318,13 @@ async function performMarketplaceSearch(): Promise<void> {
         link.href = listing.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
+        const report = async () => {
+          if (elements.referrals.checked && await firefoxAnalyticsPermissionGranted()) {
+            await recordReferral(context.domain, listing.marketplace);
+          }
+        };
+        link.addEventListener('click', () => void report());
+        link.addEventListener('auxclick', (event) => { if (event.button === 1) void report(); });
         row.append(link);
       }
       list.append(row);
@@ -458,6 +487,11 @@ function bindEvents(): void {
     void trackEvent('more_info_clicked', { destination: 'monitoring' });
     void browser.tabs.create({ url: buildSiteUrl('monitoring', currentContext.domain, 'popup_monitoring') });
   });
+  elements.referrals.addEventListener('change', async () => {
+    const enabled = elements.referrals.checked && await requestFirefoxAnalyticsConsent();
+    await setShareReferrals(enabled);
+    elements.referrals.checked = enabled;
+  });
   elements.analytics.addEventListener('change', async () => {
     const requested = elements.analytics.checked;
     if (requested && !(await requestFirefoxAnalyticsConsent())) {
@@ -485,6 +519,7 @@ async function initialize(): Promise<void> {
 
 async function startExtension(): Promise<void> {
   elements.analytics.checked = await isAnalyticsEnabled();
+  elements.referrals.checked = Boolean(await sharesReferrals()) && await firefoxAnalyticsPermissionGranted();
   elements.moreInfo.disabled = true;
   elements.monitor.disabled = true;
   void trackEvent('popup_opened');

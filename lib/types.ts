@@ -32,6 +32,7 @@ export interface LookupResponse {
 export interface MarketplaceListing {
   marketplace: string;
   found: boolean;
+  outcome?: 'listed' | 'not_listed' | 'unknown';
   price?: number;
   currency?: string;
   url?: string;
@@ -40,6 +41,7 @@ export interface MarketplaceListing {
 
 export interface MarketplaceResponse {
   checked: string[];
+  checkedAt?: string;
   listings: MarketplaceListing[];
   raw: unknown;
 }

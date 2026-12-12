@@ -135,22 +135,32 @@ interface RawMarketplaceListing {
 
 interface RawMarketplaceResponse {
   checked?: string[];
+  checkedAt?: string;
+  providerOutcomes?: Record<string, { status: 'listed' | 'not_listed' | 'unknown' }>;
   marketplaces?: Record<string, RawMarketplaceListing>;
   results?: Record<string, RawMarketplaceListing>;
 }
 
-function normalizeMarketplaceListings(data: RawMarketplaceResponse): MarketplaceListing[] {
-  const entries = Object.entries(data.marketplaces ?? data.results ?? {});
-  return entries.map(([marketplace, result]) => {
-    const listing = result.listing ?? result;
-    const hasListing = result.listing != null || result.price != null || Boolean(result.url);
-    const found = Boolean(result.found ?? hasListing);
+export function normalizeMarketplaceListings(data: RawMarketplaceResponse): MarketplaceListing[] {
+  const results = data.marketplaces ?? data.results ?? {};
+  const providers = new Set([...Object.keys(results), ...Object.keys(data.providerOutcomes ?? {}), ...data.checked ?? []]);
+  return Array.from(providers, (marketplace): MarketplaceListing => {
+    const result = results[marketplace];
+    const listing = result?.listing ?? result;
+    const explicit = data.providerOutcomes?.[marketplace]?.status;
+    const evidence = result?.listing != null || result?.price != null || Boolean(result?.url);
+    if (explicit === 'unknown' || result?.success === false || (explicit === 'listed' && !evidence)) {
+      return { marketplace, found: false, outcome: 'unknown' };
+    }
+    if (explicit === 'not_listed' || !evidence || result?.found === false || !listing) {
+      const confirmed = explicit === 'not_listed' || data.checked?.includes(marketplace);
+      return { marketplace, found: false, outcome: confirmed ? 'not_listed' : 'unknown' };
+    }
     return {
-      marketplace,
-      found,
-      ...(typeof listing.price === 'number' ? { price: listing.price } : {}),
+      marketplace, found: true, outcome: 'listed',
+      ...(typeof listing.price === 'number' && listing.price > 0 ? { price: listing.price } : {}),
       ...(listing.currency ? { currency: listing.currency } : {}),
-      ...(listing.url ? { url: listing.url } : {}),
+      ...(listing.url?.startsWith('https://') ? { url: listing.url } : {}),
       ...(listing.status ? { status: listing.status } : {}),
     };
   });
@@ -182,6 +192,7 @@ export async function searchMarketplaces(
   const raw = await parseJsonResponse<RawMarketplaceResponse>(response);
   return {
     checked: raw.checked ?? Object.keys(raw.marketplaces ?? raw.results ?? {}),
+    ...(raw.checkedAt && Number.isFinite(Date.parse(raw.checkedAt)) ? { checkedAt: raw.checkedAt } : {}),
     listings: normalizeMarketplaceListings(raw),
     raw,
   };

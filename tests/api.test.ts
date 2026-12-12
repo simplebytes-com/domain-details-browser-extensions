@@ -173,3 +173,21 @@ it.each(examples)('preserves availability evidence for $domain', async ({ domain
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ domain, available, actualSource: method })));
   expect((await lookupDomain(domain)).available).toBe(available ?? undefined);
 });
+
+it('separates unknown providers from negative evidence and rejects contradictory listings', async () => {
+  const { normalizeMarketplaceListings } = await import('../lib/api');
+  expect(normalizeMarketplaceListings({
+    checked: ['sedo', 'atom', 'dynadot'],
+    marketplaces: {
+      sedo: { success: false, listing: { url: 'https://example.com' } },
+      atom: { listing: { price: 240, currency: 'EUR', url: 'javascript:noop()' } },
+    },
+    providerOutcomes: { afternic: { status: 'unknown' }, namesilo: { status: 'listed' } },
+  })).toEqual([
+    { marketplace: 'sedo', found: false, outcome: 'unknown' },
+    { marketplace: 'atom', found: true, outcome: 'listed', price: 240, currency: 'EUR' },
+    { marketplace: 'afternic', found: false, outcome: 'unknown' },
+    { marketplace: 'namesilo', found: false, outcome: 'unknown' },
+    { marketplace: 'dynadot', found: false, outcome: 'not_listed' },
+  ]);
+});

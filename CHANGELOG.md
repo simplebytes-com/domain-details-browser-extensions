@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show saved registration summaries during refresh and distinguish unavailable providers from verified absences. Show marketplace check times and offer separately optional first-party listing click reporting.
+
 - Keep the current-page context fallback for non-HTTP link targets and preserve successful registration results when local history saving or reading fails; add four review regressions.
 
 - Cancel and discard stale marketplace responses and errors when lookup context changes; keep full-results links bound to the domain that produced the listing.

@@ -64,7 +64,7 @@ describe('popup request ownership', () => {
   it.each(['save', 'read'] as const)('preserves successful results after a local history %s failure', async (step) => {
     mocks.track.mockClear();
     if (step === 'save') mocks.saveHistory.mockRejectedValueOnce(new Error('Synthetic storage quota failure'));
-    else mocks.history.mockRejectedValueOnce(new Error('Synthetic history read failure'));
+    else mocks.history.mockResolvedValueOnce([]).mockRejectedValueOnce(new Error('Synthetic history read failure'));
     lookup('example.org');
     await flush();
     expect(element('raw-content').textContent).toBe('SYNTHETIC RAW example.org');
@@ -150,7 +150,7 @@ describe('popup request ownership', () => {
 
   it('ignores a delayed history read after another lookup changes context', async () => {
     const old = deferred<unknown[]>();
-    mocks.history.mockReturnValueOnce(old.promise);
+    mocks.history.mockResolvedValueOnce([]).mockReturnValueOnce(old.promise);
     lookup('example.net');
     await flush();
     lookup('example.org');
