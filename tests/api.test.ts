@@ -4,6 +4,7 @@ import { fakeBrowser } from 'wxt/testing';
 import { lookupDomain, resetEdgeTokenStateForTests, searchMarketplaces } from '../lib/api';
 
 const marketplaceBody = JSON.stringify({
+  directSale: { status: 'advertised', prices: [{ currency: 'USD', amount: '123.00' }] },
   checked: ['afternic', 'sedo'],
   marketplaces: {
     afternic: { success: true, listing: { price: 2500, currency: 'USD' } },
@@ -67,6 +68,7 @@ describe('extension API clients', () => {
     );
 
     await expect(searchMarketplaces('example.com')).resolves.toMatchObject({
+      directSale: { status: 'advertised', prices: [{ currency: 'USD', amount: '123.00' }] },
       checked: ['afternic', 'sedo'],
       listings: [
         { marketplace: 'afternic', found: true, price: 2500, currency: 'USD' },

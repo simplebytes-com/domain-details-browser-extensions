@@ -40,6 +40,10 @@ export interface MarketplaceListing {
 }
 
 export interface MarketplaceResponse {
+  directSale?: {
+    status: 'advertised' | 'no_signal' | 'unknown' | 'out_of_scope';
+    prices: { currency: string; amount: string }[];
+  };
   checked: string[];
   checkedAt?: string;
   listings: MarketplaceListing[];

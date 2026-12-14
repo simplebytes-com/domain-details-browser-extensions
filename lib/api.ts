@@ -134,6 +134,7 @@ interface RawMarketplaceListing {
 }
 
 interface RawMarketplaceResponse {
+  directSale?: MarketplaceResponse['directSale'];
   checked?: string[];
   checkedAt?: string;
   providerOutcomes?: Record<string, { status: 'listed' | 'not_listed' | 'unknown' }>;
@@ -193,6 +194,7 @@ export async function searchMarketplaces(
   }
   const raw = await parseJsonResponse<RawMarketplaceResponse>(response);
   return {
+    ...(raw.directSale ? { directSale: raw.directSale } : {}),
     checked: raw.checked ?? Object.keys(raw.marketplaces ?? raw.results ?? {}),
     ...(raw.checkedAt && Number.isFinite(Date.parse(raw.checkedAt)) ? { checkedAt: raw.checkedAt } : {}),
     listings: normalizeMarketplaceListings(raw),

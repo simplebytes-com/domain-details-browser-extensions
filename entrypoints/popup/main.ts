@@ -299,6 +299,13 @@ async function performMarketplaceSearch(): Promise<void> {
       found.length > 0 ? 'marketplace-summary found' : 'marketplace-summary',
     );
     elements.marketplace.append(summary);
+    const sale = response.directSale;
+    if (sale) {
+      const label = sale.status === 'advertised'
+      ? ['Unverified DNS sale ad', ...sale.prices.map(p => `${p.currency} ${p.amount}`)].join(' · ')
+      : sale.status === 'no_signal' ? 'No DNS sale ad seen' : 'DNS sale check unavailable';
+      elements.marketplace.append(create('p', `RFC 10023 · ${label}`, 'history-note'));
+    }
     if (response.checkedAt) {
       elements.marketplace.append(create('p', 'Checked ' + new Date(response.checkedAt).toLocaleString(), 'history-note'));
     }

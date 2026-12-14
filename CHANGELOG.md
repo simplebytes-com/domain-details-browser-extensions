@@ -1,5 +1,9 @@
 # Domain Details Browser Extension - Changelog
 
+## Unreleased · 2026-12-14
+
+- Display unverified RFC 10023 DNS prices separately from marketplace results in the popup.
+
 ## Browser extension 2.0.3 (2026-12-12)
 
 - Treat contradictory provider results as unverified. Verify shared availability fixtures and typecheck clean extension installs.
